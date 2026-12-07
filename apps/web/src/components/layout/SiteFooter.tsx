@@ -3,12 +3,18 @@ import { brand } from '@ohf/shared';
 import { HopeLogo } from '@/components/brand/HopeLogo';
 import { SubscribeForm } from '@/components/forms/SubscribeForm';
 import { TrustPills } from '@/components/motion/TrustPills';
-import { fallbackFooter, fallbackLegal, getMenu, getSettings } from '@/lib/content';
+import { fallbackFooter, fallbackLegal } from '@/lib/content';
+import type { MenuItem, SiteSettings } from '@/lib/types';
 
-export async function SiteFooter() {
-  const [settings, footer, legal] = await Promise.all([getSettings(), getMenu('footer'), getMenu('legal')]);
-  const footerItems = footer.length ? footer : fallbackFooter;
-  const legalItems = legal.length ? legal : fallbackLegal;
+type Props = {
+  settings?: SiteSettings | null;
+  footer?: MenuItem[];
+  legal?: MenuItem[];
+};
+
+export function SiteFooter({ settings = null, footer, legal }: Props) {
+  const footerItems = footer?.length ? footer : fallbackFooter;
+  const legalItems = legal?.length ? legal : fallbackLegal;
   const name = settings?.legalName || brand.legalName;
   const email = settings?.email || brand.email;
 
@@ -37,7 +43,7 @@ export async function SiteFooter() {
           <h2 className="eyebrow">Explore</h2>
           <nav className="footer-links" aria-label="Footer">
             {footerItems.map((item) => (
-              <Link key={item.href + item.label} href={item.href}>
+              <Link key={item.href + item.label} href={item.href} prefetch>
                 {item.label}
               </Link>
             ))}
@@ -59,7 +65,7 @@ export async function SiteFooter() {
         </span>
         <nav className="legal-links" aria-label="Legal">
           {legalItems.map((item) => (
-            <Link key={item.href} href={item.href}>
+            <Link key={item.href} href={item.href} prefetch>
               {item.label}
             </Link>
           ))}

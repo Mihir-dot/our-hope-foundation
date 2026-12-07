@@ -167,58 +167,77 @@ export function AdminList({ config }: { config: ResourceConfig }) {
   }, [config.endpoint]);
 
   return (
-    <section>
-      <div className="admin-top">
+    <section className="admin-page">
+      <header className="admin-page-head">
         <div>
-          <p className="eyebrow">Admin</p>
+          <p className="eyebrow">Content</p>
           <h1>{config.title}</h1>
         </div>
-        {config.create ? <Button href={`${config.endpoint}/new`}>New {config.singular.toLowerCase()}</Button> : null}
+        {config.create ? (
+          <Button href={`${config.endpoint}/new`}>New {config.singular.toLowerCase()}</Button>
+        ) : null}
+      </header>
+
+      <div className="admin-toolbar">
+        <form
+          className="admin-search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            load(1, q, status);
+          }}
+        >
+          <Field
+            label={`Search ${config.title.toLowerCase()}`}
+            name="q"
+            value={q}
+            onChange={(event) => setQ(event.target.value)}
+          />
+          <button className="btn btn-secondary" type="submit">
+            Search
+          </button>
+        </form>
+        {hasStatus ? (
+          <div className="field admin-filter">
+            <label htmlFor="status-filter">Status</label>
+            <select
+              id="status-filter"
+              value={status}
+              onChange={(event) => {
+                setStatus(event.target.value);
+                load(1, q, event.target.value);
+              }}
+            >
+              <option value="">All</option>
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+              <option value="archived">Archived</option>
+              <option value="new">New</option>
+              <option value="in_progress">In progress</option>
+              <option value="closed">Closed</option>
+              <option value="pending">Pending</option>
+              <option value="succeeded">Succeeded</option>
+              <option value="failed">Failed</option>
+            </select>
+          </div>
+        ) : null}
       </div>
-      <form
-        className="inline-search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          load(1, q, status);
-        }}
-      >
-        <Field label={`Search ${config.title.toLowerCase()}`} name="q" value={q} onChange={(event) => setQ(event.target.value)} />
-        <button className="btn btn-secondary" type="submit">Search</button>
-      </form>
-      {hasStatus ? (
-        <div className="field" style={{ maxWidth: 240, marginBottom: '1rem' }}>
-          <label htmlFor="status-filter">Status</label>
-          <select
-            id="status-filter"
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value);
-              load(1, q, event.target.value);
-            }}
-          >
-            <option value="">All</option>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-            <option value="new">New</option>
-            <option value="in_progress">In progress</option>
-            <option value="closed">Closed</option>
-            <option value="pending">Pending</option>
-            <option value="succeeded">Succeeded</option>
-            <option value="failed">Failed</option>
-          </select>
-        </div>
+
+      {error ? (
+        <p className="notice bad" role="alert">
+          {error}
+        </p>
       ) : null}
-      {error ? <p className="notice bad" role="alert">{error}</p> : null}
-      {loading ? <Spinner label={`Loading ${config.title.toLowerCase()}`} /> : null}
+      {loading && rows.length === 0 ? <Spinner label={`Loading ${config.title.toLowerCase()}`} /> : null}
       {!loading && rows.length === 0 ? <EmptyState title={`No ${config.title.toLowerCase()} yet`} /> : null}
       {rows.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap admin-panel">
           <table className="data">
             <thead>
               <tr>
                 {config.columns.map((column) => (
-                  <th key={column.key} scope="col">{column.label}</th>
+                  <th key={column.key} scope="col">
+                    {column.label}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -227,7 +246,11 @@ export function AdminList({ config }: { config: ResourceConfig }) {
                 <tr key={row.id || textOf(row.slug) || textOf(row.email)}>
                   {config.columns.map((column, index) => (
                     <td key={column.key}>
-                      {index === 0 && row.id ? <Link href={`${config.endpoint}/${row.id}`}>{cell(row, column)}</Link> : cell(row, column)}
+                      {index === 0 && row.id ? (
+                        <Link href={`${config.endpoint}/${row.id}`}>{cell(row, column)}</Link>
+                      ) : (
+                        cell(row, column)
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -237,10 +260,26 @@ export function AdminList({ config }: { config: ResourceConfig }) {
         </div>
       ) : null}
       {meta && (meta.pages || 1) > 1 ? (
-        <div className="pager">
-          <button type="button" className="btn btn-secondary btn-small" disabled={page <= 1} onClick={() => load(page - 1)}>Previous</button>
-          <span>Page {meta.page || page} of {meta.pages}</span>
-          <button type="button" className="btn btn-secondary btn-small" disabled={page >= (meta.pages || 1)} onClick={() => load(page + 1)}>Next</button>
+        <div className="pager admin-pager">
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            disabled={page <= 1}
+            onClick={() => load(page - 1)}
+          >
+            Previous
+          </button>
+          <span>
+            Page {meta.page || page} of {meta.pages}
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            disabled={page >= (meta.pages || 1)}
+            onClick={() => load(page + 1)}
+          >
+            Next
+          </button>
         </div>
       ) : null}
     </section>
@@ -356,35 +395,57 @@ export function AdminEditor({ config, id }: { config: ResourceConfig; id: string
   if (loading) return <Spinner label="Loading record" />;
 
   return (
-    <section>
-      <div className="admin-top">
+    <section className="admin-page">
+      <header className="admin-page-head">
         <div>
-          <p className="eyebrow"><Link href={config.endpoint}>{config.title}</Link></p>
-          <h1>{isNew ? `New ${config.singular.toLowerCase()}` : textOf(values.title || values.name || config.singular)}</h1>
+          <p className="eyebrow">
+            <Link href={config.endpoint}>{config.title}</Link>
+          </p>
+          <h1>
+            {isNew
+              ? `New ${config.singular.toLowerCase()}`
+              : textOf(values.title || values.name || config.singular)}
+          </h1>
         </div>
-        <div className="cluster">
-          {config.publish && !isNew ? <Button type="button" variant="secondary" onClick={publish}>Publish</Button> : null}
+        <div className="cluster admin-actions">
+          {config.publish && !isNew ? (
+            <Button type="button" variant="secondary" onClick={publish}>
+              Publish
+            </Button>
+          ) : null}
           {config.remove && !isNew ? (
-            <button type="button" className="btn btn-ghost" onClick={remove}>{config.remove === 'archive' ? 'Archive' : 'Delete'}</button>
+            <button type="button" className="btn btn-ghost" onClick={remove}>
+              {config.remove === 'archive' ? 'Archive' : 'Delete'}
+            </button>
           ) : null}
         </div>
-      </div>
-      <form onSubmit={onSubmit} className="form-grid two card">
+      </header>
+      <form onSubmit={onSubmit} className="form-grid two admin-panel admin-form">
         {config.fields.map((field) => (
           <EditorField
             key={field.name}
             field={field}
             value={values[field.name]}
             options={choices[field.name]}
-            disabled={Boolean(config.readOnly || field.readOnly || (!isNew && field.name === 'email' && config.endpoint.endsWith('/users')))}
+            disabled={Boolean(
+              config.readOnly ||
+                field.readOnly ||
+                (!isNew && field.name === 'email' && config.endpoint.endsWith('/users')),
+            )}
             onChange={(value) => setValue(field.name, value)}
           />
         ))}
         {message ? <p className="notice span-2">{message}</p> : null}
-        {error ? <p className="field-error span-2" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="field-error span-2" role="alert">
+            {error}
+          </p>
+        ) : null}
         {config.readOnly ? null : (
-          <div className="span-2">
-            <Button type="submit" disabled={saving}>{saving ? 'Saving…' : isNew ? 'Create' : 'Save'}</Button>
+          <div className="span-2 admin-form-actions">
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : isNew ? 'Create' : 'Save'}
+            </Button>
           </div>
         )}
       </form>

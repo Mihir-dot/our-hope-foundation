@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { serverFetch } from './api';
 import { primaryNav } from './nav';
 import type {
@@ -28,68 +29,112 @@ export function qs(params: Record<string, string | number | undefined | null>) {
   return text ? `?${text}` : '';
 }
 
-async function list<T>(path: string, params: Record<string, string | number | undefined | null> = {}): Promise<ListResult<T>> {
-  const result = await serverFetch<T[]>(`${path}${qs(params)}`);
+async function list<T>(
+  path: string,
+  params: Record<string, string | number | undefined | null> = {},
+  tags: string[] = [],
+): Promise<ListResult<T>> {
+  const result = await serverFetch<T[]>(`${path}${qs(params)}`, { tags });
   return { items: result?.data ?? [], meta: result?.meta };
 }
 
-export function getPage(slug: string) {
-  return serverFetch<PageDoc>(`/pages/${slug}`).then((result) => result?.data ?? null);
-}
+export const getPage = cache(async (slug: string) => {
+  const result = await serverFetch<PageDoc>(`/pages/${slug}`, {
+    tags: ['pages', `page:${slug}`],
+  });
+  return result?.data ?? null;
+});
 
-export function getSettings() {
-  return serverFetch<SiteSettings>('/settings/public').then((result) => result?.data ?? null);
-}
+export const getSettings = cache(async () => {
+  const result = await serverFetch<SiteSettings>('/settings/public', {
+    tags: ['settings'],
+  });
+  return result?.data ?? null;
+});
 
-export async function getMenu(location: 'header' | 'footer' | 'legal'): Promise<MenuItem[]> {
-  const result = await serverFetch<{ items?: MenuItem[] }>(`/menus/${location}`);
+export const getMenu = cache(async (location: 'header' | 'footer' | 'legal'): Promise<MenuItem[]> => {
+  const result = await serverFetch<{ items?: MenuItem[] }>(`/menus/${location}`, {
+    tags: ['menus', `menu:${location}`],
+  });
   return result?.data?.items ?? [];
-}
+});
+
+/** One parallel chrome fetch for layout + footer (avoids waterfall). */
+export const getSiteChrome = cache(async () => {
+  const [settings, header, footer, legal] = await Promise.all([
+    getSettings(),
+    getMenu('header'),
+    getMenu('footer'),
+    getMenu('legal'),
+  ]);
+  return {
+    settings,
+    header: header.length ? header : fallbackHeader,
+    footer: footer.length ? footer : fallbackFooter,
+    legal: legal.length ? legal : fallbackLegal,
+  };
+});
 
 export function listPrograms(params: Record<string, string | number | undefined | null> = {}) {
-  return list<Program>('/programs', params);
+  return list<Program>('/programs', params, ['programs']);
 }
 
-export function getProgram(slug: string) {
-  return serverFetch<Program>(`/programs/${slug}`).then((result) => result?.data ?? null);
-}
+export const getProgram = cache(async (slug: string) => {
+  const result = await serverFetch<Program>(`/programs/${slug}`, {
+    tags: ['programs', `program:${slug}`],
+  });
+  return result?.data ?? null;
+});
 
 export function listEvents(params: Record<string, string | number | undefined | null> = {}) {
-  return list<EventItem>('/events', params);
+  return list<EventItem>('/events', params, ['events']);
 }
 
-export function getEvent(slug: string) {
-  return serverFetch<EventItem>(`/events/${slug}`).then((result) => result?.data ?? null);
-}
+export const getEvent = cache(async (slug: string) => {
+  const result = await serverFetch<EventItem>(`/events/${slug}`, {
+    tags: ['events', `event:${slug}`],
+  });
+  return result?.data ?? null;
+});
 
 export function listResources(params: Record<string, string | number | undefined | null> = {}) {
-  return list<Resource>('/resources', params);
+  return list<Resource>('/resources', params, ['resources']);
 }
 
-export function getResource(slug: string) {
-  return serverFetch<Resource>(`/resources/${slug}`).then((result) => result?.data ?? null);
-}
+export const getResource = cache(async (slug: string) => {
+  const result = await serverFetch<Resource>(`/resources/${slug}`, {
+    tags: ['resources', `resource:${slug}`],
+  });
+  return result?.data ?? null;
+});
 
 export function listStories(params: Record<string, string | number | undefined | null> = {}) {
-  return list<Story>('/stories', params);
+  return list<Story>('/stories', params, ['stories']);
 }
 
-export function getStory(slug: string) {
-  return serverFetch<Story>(`/stories/${slug}`).then((result) => result?.data ?? null);
-}
+export const getStory = cache(async (slug: string) => {
+  const result = await serverFetch<Story>(`/stories/${slug}`, {
+    tags: ['stories', `story:${slug}`],
+  });
+  return result?.data ?? null;
+});
 
 export function listPathways(params: Record<string, string | number | undefined | null> = {}) {
-  return list<Pathway>('/pathways', params);
+  return list<Pathway>('/pathways', params, ['pathways']);
 }
 
-export function getPathway(slug: string) {
-  return serverFetch<Pathway>(`/pathways/${slug}`).then((result) => result?.data ?? null);
-}
+export const getPathway = cache(async (slug: string) => {
+  const result = await serverFetch<Pathway>(`/pathways/${slug}`, {
+    tags: ['pathways', `pathway:${slug}`],
+  });
+  return result?.data ?? null;
+});
 
 export function searchContent(q: string) {
-  return serverFetch<SearchResults>(`/search${qs({ q })}`).then(
-    (result) => result?.data ?? { programs: [], resources: [], stories: [], events: [] },
-  );
+  return serverFetch<SearchResults>(`/search${qs({ q })}`, {
+    revalidate: 0,
+    tags: ['programs', 'resources', 'stories', 'events'],
+  }).then((result) => result?.data ?? { programs: [], resources: [], stories: [], events: [] });
 }
 
 export const fallbackHeader: MenuItem[] = [...primaryNav, { label: 'Donate', href: '/donate' }];

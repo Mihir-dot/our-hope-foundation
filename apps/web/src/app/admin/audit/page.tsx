@@ -31,20 +31,24 @@ export default function AuditPage() {
   }, []);
 
   return (
-    <section>
-      <p className="eyebrow">Admin</p>
-      <h1>Audit</h1>
-      <p>Sign-ins, publishes, edits, and deletions are written on the server with the staff member, action, and time.</p>
+    <section className="admin-page">
+      <header className="admin-page-head">
+        <div>
+          <p className="eyebrow">Security</p>
+          <h1>Audit</h1>
+          <p className="lede">Sign-ins, publishes, edits, and deletions with the staff member, action, and time.</p>
+        </div>
+      </header>
       {error ? <p className="notice bad" role="alert">{error}</p> : null}
       {unavailable ? (
-        <div className="card">
+        <div className="admin-panel">
           <h2>Log is kept on the server</h2>
           <p>This API records audit entries for content changes and sign-ins. It does not publish a list route yet, so the entries stay in the database rather than this screen.</p>
         </div>
       ) : null}
       {rows === null && !unavailable && !error ? <Spinner label="Loading the audit log" /> : null}
       {rows?.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap admin-panel">
           <table className="data">
             <thead>
               <tr>

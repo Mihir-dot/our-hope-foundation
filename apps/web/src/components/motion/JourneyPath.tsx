@@ -17,8 +17,8 @@ export function JourneyPath() {
         strokeWidth="2"
         strokeDasharray="6 10"
         strokeLinecap="round"
-        initial={{ pathLength: 0, opacity: 0 }}
-        whileInView={{ pathLength: 1, opacity: 0.55 }}
+        initial={{ pathLength: 0, opacity: 0 } as never}
+        whileInView={{ pathLength: 1, opacity: 0.55 } as never}
         viewport={{ once: true, margin: '-10% 0px' }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
       />

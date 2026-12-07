@@ -21,6 +21,11 @@ tmp/
 .DS_Store
 .vercel
 .pnpm-store/
+.data/
+.mongodb-data/
+.mongodb-log/
+package-lock.json
+query
 
 # IDE / OS
 .idea/

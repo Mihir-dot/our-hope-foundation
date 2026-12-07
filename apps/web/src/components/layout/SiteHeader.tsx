@@ -124,7 +124,7 @@ export function SiteHeader({ items }: { items?: MenuItem[] }) {
             if (!nested) {
               return (
                 <div className="nav-item" key={key}>
-                  <Link className="nav-trigger" href={item.href} onMouseEnter={() => setOpenKey(null)}>
+                  <Link className="nav-trigger" href={item.href} prefetch onMouseEnter={() => setOpenKey(null)}>
                     {item.label}
                   </Link>
                 </div>

@@ -61,10 +61,10 @@ export function HeroPhoto({ src, alt }: { src: string; alt: string }) {
         <Image
           src={src}
           alt={alt}
-          width={2400}
-          height={1600}
+          width={1600}
+          height={1067}
           priority
-          quality={90}
+          quality={72}
           sizes="(max-width: 640px) 100vw, (max-width: 1100px) 90vw, 720px"
         />
       </motion.div>

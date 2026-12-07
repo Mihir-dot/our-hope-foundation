@@ -12,8 +12,8 @@ function MediaCover({ src, alt }: { src: string; alt: string }) {
         src={src}
         alt={alt}
         fill
-        quality={85}
-        sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 400px"
+        quality={70}
+        sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 360px"
         className="card-media-img"
       />
     </div>
@@ -23,7 +23,7 @@ function MediaCover({ src, alt }: { src: string; alt: string }) {
 export function ProgramCard({ program, index = 0 }: { program: Program; index?: number }) {
   return (
     <Card href={`/programs/${program.slug}`} className="card-premium">
-      <MediaCover src={programImage(program.slug, index)} alt={program.title} />
+      <MediaCover src={programImage(program.slug, index, program.coverId)} alt={program.title} />
       <div className="card-body">
         <div className="card-top">
           {program.topics?.[0] ? <Badge tone="good">{labelize(program.topics[0])}</Badge> : null}
@@ -59,7 +59,7 @@ export function ResourceCard({ resource, index = 0 }: { resource: Resource; inde
   const length = resource.minutes ? `${resource.minutes} min` : resource.pageCount ? `${resource.pageCount} pages` : '';
   return (
     <Card href={`/resources/${resource.slug}`} className="card-premium">
-      <MediaCover src={resourceImage(resource.slug, index)} alt={resource.title} />
+      <MediaCover src={resourceImage(resource.slug, index, resource.coverId)} alt={resource.title} />
       <div className="card-body">
         <div className="card-top">
           {resource.type ? <Badge>{labelize(resource.type)}</Badge> : null}
@@ -76,7 +76,7 @@ export function ResourceCard({ resource, index = 0 }: { resource: Resource; inde
 export function StoryCard({ story, index = 0 }: { story: Story; index?: number }) {
   return (
     <Card href={`/stories/${story.slug}`} className="card-premium">
-      <MediaCover src={storyImage(index)} alt={story.title} />
+      <MediaCover src={storyImage(index, story.coverId)} alt={story.title} />
       <div className="card-body">
         <p className="meta">{story.authorName || formatSydneyDate(story.publishedAt, false)}</p>
         <h3>{story.title}</h3>

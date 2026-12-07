@@ -7,6 +7,7 @@
     "dev": "pnpm -r --parallel --filter @ohf/api --filter @ohf/web run dev",
     "dev:api": "pnpm --filter @ohf/api dev",
     "dev:web": "pnpm --filter @ohf/web dev",
+    "fast:web": "pnpm --filter @ohf/web build && pnpm --filter @ohf/web start",
     "build": "pnpm --filter @ohf/shared build && pnpm --filter @ohf/api build && pnpm --filter @ohf/web build",
     "seed": "pnpm --filter @ohf/api seed",
     "lint": "pnpm -r run lint"

@@ -1,4 +1,6 @@
-/** Local mockup-derived imagery under /public/media */
+/** Local mockup-derived imagery under /public/media + CMS cover helpers */
+
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/api\/v1\/?$/, '');
 
 export const siteMedia = {
   hero: '/media/hero-family.jpg',
@@ -31,18 +33,28 @@ const programBySlug: Record<string, string> = {
   'ndis-navigation': siteMedia.programs[5],
 };
 
-export function programImage(slug: string, index = 0) {
-  return programBySlug[slug] || siteMedia.programs[index % siteMedia.programs.length];
+/** Public CMS media stream URL when a coverId is set in admin. */
+export function cmsMediaUrl(coverId?: string | null) {
+  if (!coverId) return null;
+  return `${API_ORIGIN}/api/v1/media/local/${coverId}`;
 }
 
-export function eventImage(slug: string, index = 0) {
-  return siteMedia.events[Math.abs(index) % siteMedia.events.length];
+export function withCover(coverId: string | null | undefined, fallback: string) {
+  return cmsMediaUrl(coverId) || fallback;
 }
 
-export function resourceImage(slug: string, index = 0) {
-  return siteMedia.resources[Math.abs(index) % siteMedia.resources.length];
+export function programImage(slug: string, index = 0, coverId?: string | null) {
+  return withCover(coverId, programBySlug[slug] || siteMedia.programs[index % siteMedia.programs.length]);
 }
 
-export function storyImage(index = 0) {
-  return siteMedia.stories[Math.abs(index) % siteMedia.stories.length];
+export function eventImage(slug: string, index = 0, coverId?: string | null) {
+  return withCover(coverId, siteMedia.events[Math.abs(index) % siteMedia.events.length]);
+}
+
+export function resourceImage(slug: string, index = 0, coverId?: string | null) {
+  return withCover(coverId, siteMedia.resources[Math.abs(index) % siteMedia.resources.length]);
+}
+
+export function storyImage(index = 0, coverId?: string | null) {
+  return withCover(coverId, siteMedia.stories[Math.abs(index) % siteMedia.stories.length]);
 }

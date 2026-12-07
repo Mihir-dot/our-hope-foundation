@@ -1,7 +1,74 @@
 import { getAccessToken, setAccessToken } from './auth-token';
 import type { ApiMeta, SessionUser } from './types';
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000/api/v1';
+
+/** Longer TTL = fewer API roundtrips on soft-nav (CMS revalidate still clears tags). */
+const DEFAULT_REVALIDATE = process.env.NODE_ENV === 'development' ? 120 : 180;
+
+type Success<T> = { data: T; meta?: ApiMeta };
+
+type CacheEntry = {
+  expires: number;
+  value: unknown;
+  tags: string[];
+};
+
+const memoryCache = new Map<string, CacheEntry>();
+const tagIndex = new Map<string, Set<string>>();
+const inflight = new Map<string, Promise<Success<unknown> | null>>();
+
+function remember(key: string, value: unknown, revalidate: number, tags: string[]) {
+  if (revalidate <= 0) return;
+  const prev = memoryCache.get(key);
+  if (prev) {
+    for (const tag of prev.tags) tagIndex.get(tag)?.delete(key);
+  }
+  memoryCache.set(key, {
+    expires: Date.now() + revalidate * 1000,
+    value,
+    tags,
+  });
+  for (const tag of tags) {
+    const set = tagIndex.get(tag) ?? new Set<string>();
+    set.add(key);
+    tagIndex.set(tag, set);
+  }
+}
+
+function readMemory<T>(key: string): Success<T> | null | undefined {
+  const hit = memoryCache.get(key);
+  if (!hit) return undefined;
+  if (hit.expires <= Date.now()) {
+    memoryCache.delete(key);
+    for (const tag of hit.tags) tagIndex.get(tag)?.delete(key);
+    return undefined;
+  }
+  return hit.value as Success<T> | null;
+}
+
+export function invalidateServerFetchCache(tags?: string[]) {
+  if (!tags?.length) {
+    memoryCache.clear();
+    tagIndex.clear();
+    return;
+  }
+  for (const tag of tags) {
+    const keys = tagIndex.get(tag);
+    if (!keys) continue;
+    for (const key of keys) {
+      const entry = memoryCache.get(key);
+      memoryCache.delete(key);
+      if (entry) {
+        for (const other of entry.tags) {
+          if (other === tag) continue;
+          tagIndex.get(other)?.delete(key);
+        }
+      }
+    }
+    tagIndex.delete(tag);
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -19,8 +86,6 @@ export function apiUrl(path: string) {
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
   return `${API_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
-
-type Success<T> = { data: T; meta?: ApiMeta };
 
 async function readBody<T>(res: Response): Promise<Success<T>> {
   const text = await res.text();
@@ -52,24 +117,64 @@ export function errorText(error: unknown) {
   return 'Something went wrong';
 }
 
+type ServerFetchOptions = {
+  revalidate?: number;
+  tags?: string[];
+};
+
 export async function serverFetch<T>(
   path: string,
-  revalidate = process.env.NODE_ENV === 'development' ? 0 : 60,
+  options: number | ServerFetchOptions = DEFAULT_REVALIDATE,
 ): Promise<Success<T> | null> {
-  try {
-    const res = await fetch(apiUrl(path), {
-      headers: { Accept: 'application/json' },
-      ...(revalidate === 0 ? { cache: 'no-store' as const } : { next: { revalidate } }),
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) return null;
-    return await readBody<T>(res);
-  } catch {
-    return null;
+  const opts: ServerFetchOptions = typeof options === 'number' ? { revalidate: options } : options;
+  const revalidate = opts.revalidate ?? DEFAULT_REVALIDATE;
+  const tags = opts.tags ?? [];
+  const cacheKey = `${path}::${tags.join(',')}`;
+
+  if (revalidate > 0) {
+    const cached = readMemory<T>(cacheKey);
+    if (cached !== undefined) return cached;
+    const pending = inflight.get(cacheKey);
+    if (pending) return pending as Promise<Success<T> | null>;
   }
+
+  const request = (async (): Promise<Success<T> | null> => {
+    try {
+      const res = await fetch(apiUrl(path), {
+        headers: { Accept: 'application/json' },
+        ...(revalidate === 0
+          ? { cache: 'no-store' as const, ...(tags.length ? { next: { tags } } : {}) }
+          : { next: { revalidate, ...(tags.length ? { tags } : {}) } }),
+      });
+      if (res.status === 404) {
+        remember(cacheKey, null, Math.min(revalidate, 15), tags);
+        return null;
+      }
+      if (!res.ok) return null;
+      const body = await readBody<T>(res);
+      remember(cacheKey, body, revalidate, tags);
+      return body;
+    } catch {
+      return null;
+    } finally {
+      inflight.delete(cacheKey);
+    }
+  })();
+
+  if (revalidate > 0) inflight.set(cacheKey, request as Promise<Success<unknown> | null>);
+  return request;
 }
 
 let refreshLock: Promise<SessionUser | null> | null = null;
+let cachedSessionUser: SessionUser | null = null;
+
+export function getCachedSessionUser() {
+  return cachedSessionUser;
+}
+
+export function setCachedSessionUser(user: SessionUser | null) {
+  cachedSessionUser = user;
+}
 
 export function refreshSession() {
   if (!refreshLock) {
@@ -82,17 +187,21 @@ export function refreshSession() {
         });
         if (!res.ok) {
           setAccessToken(null);
+          cachedSessionUser = null;
           return null;
         }
         const json = (await res.json()) as { data?: { accessToken?: string; user?: SessionUser } };
         if (!json.data?.accessToken || !json.data.user) {
           setAccessToken(null);
+          cachedSessionUser = null;
           return null;
         }
         setAccessToken(json.data.accessToken);
+        cachedSessionUser = json.data.user;
         return json.data.user;
       } catch {
         setAccessToken(null);
+        cachedSessionUser = null;
         return null;
       } finally {
         refreshLock = null;

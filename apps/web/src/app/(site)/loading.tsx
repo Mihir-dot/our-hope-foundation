@@ -1,8 +1,16 @@
 export default function Loading() {
   return (
-    <div className="route-loader is-active route-loader-ssr" aria-busy="true">
-      <div className="route-loader-spinner-wrap" role="status" aria-label="Loading">
-        <span className="route-loader-spinner" />
+    <div className="route-skeleton" aria-busy="true" aria-label="Loading page">
+      <div className="route-skeleton-hero" />
+      <div className="container route-skeleton-body">
+        <div className="route-skeleton-line wide" />
+        <div className="route-skeleton-line" />
+        <div className="route-skeleton-line mid" />
+        <div className="route-skeleton-cards">
+          <div className="route-skeleton-card" />
+          <div className="route-skeleton-card" />
+          <div className="route-skeleton-card" />
+        </div>
       </div>
     </div>
   );

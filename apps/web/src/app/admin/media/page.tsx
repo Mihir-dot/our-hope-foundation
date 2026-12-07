@@ -66,25 +66,29 @@ export default function MediaPage() {
   }
 
   return (
-    <section>
-      <p className="eyebrow">Admin</p>
-      <h1>Media</h1>
-      <p>Images need alt text. PDFs can be 25 MB. Copy an id into a cover or file field.</p>
-      <form onSubmit={upload} className="card form-grid two">
+    <section className="admin-page">
+      <header className="admin-page-head">
+        <div>
+          <p className="eyebrow">Library</p>
+          <h1>Media</h1>
+          <p className="lede">Images need alt text. PDFs can be 25 MB. Copy an id into a cover or file field.</p>
+        </div>
+      </header>
+      <form onSubmit={upload} className="admin-panel form-grid two admin-form">
         <Field label="Alt text" name="alt" value={alt} onChange={(event) => setAlt(event.target.value)} hint="Required for images." />
         <div className="field">
           <label htmlFor="file">File</label>
           <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
         </div>
         {error ? <p className="field-error span-2" role="alert">{error}</p> : null}
-        <div className="span-2">
+        <div className="span-2 admin-form-actions">
           <Button type="submit" disabled={pending}>{pending ? 'Uploading…' : 'Upload'}</Button>
         </div>
       </form>
       {loading ? <Spinner label="Loading media" /> : null}
-      <div className="media-grid" style={{ marginTop: '1rem' }}>
+      <div className="media-grid">
         {items.map((item) => (
-          <article key={item.id} className="card media-card">
+          <article key={item.id} className="admin-panel media-card">
             {item.mime?.startsWith('image/') && item.url ? <img src={item.url} alt={item.alt || ''} /> : <p className="meta">{item.mime}</p>}
             <strong>{item.originalName || 'File'}</strong>
             <p className="meta">{item.alt}</p>

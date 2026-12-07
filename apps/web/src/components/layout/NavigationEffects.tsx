@@ -1,14 +1,25 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+
+const SHOW_DELAY_MS = 140;
 
 function NavigationEffectsInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
+  const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearShowTimer = () => {
+    if (showTimer.current) {
+      clearTimeout(showTimer.current);
+      showTimer.current = null;
+    }
+  };
 
   useEffect(() => {
+    clearShowTimer();
     if (typeof window === 'undefined') return;
     window.history.scrollRestoration = 'manual';
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -37,21 +48,29 @@ function NavigationEffectsInner() {
         const next = `${url.pathname}${url.search}`;
         const current = `${window.location.pathname}${window.location.search}`;
         if (next === current) return;
-        setLoading(true);
+        clearShowTimer();
+        // Fast navs never flash a loader; slow ones get a thin top bar.
+        showTimer.current = setTimeout(() => setLoading(true), SHOW_DELAY_MS);
       } catch {
         /* ignore invalid href */
       }
     };
 
     document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      clearShowTimer();
+    };
   }, []);
 
   return (
-    <div className={`route-loader ${loading ? 'is-active' : ''}`} aria-hidden={!loading} aria-busy={loading}>
-      <div className="route-loader-spinner-wrap" role="status" aria-label="Loading">
-        <span className="route-loader-spinner" />
-      </div>
+    <div
+      className={`route-progress ${loading ? 'is-active' : ''}`}
+      aria-hidden={!loading}
+      aria-busy={loading}
+      role="status"
+    >
+      <span className="route-progress-bar" />
     </div>
   );
 }

@@ -51,6 +51,7 @@ export type Resource = {
   publishedAt?: string;
   featured?: boolean;
   status?: string;
+  coverId?: string | null;
   fileId?: string | null;
   seo?: Seo;
 };

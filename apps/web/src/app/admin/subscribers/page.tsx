@@ -21,20 +21,20 @@ export default function SubscribersPage() {
   }, []);
 
   return (
-    <section>
-      <div className="admin-top">
+    <section className="admin-page">
+      <header className="admin-page-head">
         <div>
-          <p className="eyebrow">Admin</p>
+          <p className="eyebrow">Audience</p>
           <h1>Subscribers</h1>
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => downloadAuthed('/admin/subscribers.csv', 'subscribers.csv').catch((err) => setError(errorText(err)))}>
           Download CSV
         </button>
-      </div>
+      </header>
       {error ? <p className="notice bad" role="alert">{error}</p> : null}
       {loading ? <Spinner label="Loading subscribers" /> : null}
       {rows.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap admin-panel">
           <table className="data">
             <thead>
               <tr>

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { brand, settingsUpdateSchema } from '@ohf/shared';
 import { present } from '../../lib/present.js';
+import { revalidate } from '../../lib/revalidate.js';
 import { Settings } from './model.js';
 
 type SettingsPatch = z.infer<typeof settingsUpdateSchema>;
@@ -71,5 +72,6 @@ export async function updateSettings(patch: SettingsPatch) {
     { $set: patch, $setOnInsert: { key: 'site' } },
     { new: true, upsert: true, setDefaultsOnInsert: true },
   );
+  await revalidate(['settings']);
   return doc;
 }

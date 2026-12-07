@@ -1,18 +1,18 @@
 import { NavigationEffects } from '@/components/layout/NavigationEffects';
+import { SiteEffects } from '@/components/layout/SiteEffects';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
-import { AmbientHope } from '@/components/motion/AmbientHope';
-import { ScrollProgress } from '@/components/motion/ScrollProgress';
+import { WarmRoutes } from '@/components/layout/WarmRoutes';
 import { brand } from '@ohf/shared';
-import { fallbackHeader, getMenu, getSettings } from '@/lib/content';
+import { getSiteChrome } from '@/lib/content';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, menu] = await Promise.all([getSettings(), getMenu('header')]);
+  const chrome = await getSiteChrome();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NGO',
-    name: settings?.legalName || brand.legalName,
-    email: settings?.email || brand.email,
+    name: chrome.settings?.legalName || brand.legalName,
+    email: chrome.settings?.email || brand.email,
     description: brand.tagline,
     slogan: brand.heroHeadline,
     areaServed: 'AU',
@@ -22,13 +22,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <AmbientHope />
-      <ScrollProgress />
+      <SiteEffects />
       <NavigationEffects />
+      <WarmRoutes />
       <div className="site-shell">
-        <SiteHeader items={menu.length ? menu : fallbackHeader} />
+        <SiteHeader items={chrome.header} />
         <main id="main">{children}</main>
-        <SiteFooter />
+        <SiteFooter settings={chrome.settings} footer={chrome.footer} legal={chrome.legal} />
       </div>
     </>
   );

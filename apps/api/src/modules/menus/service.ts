@@ -1,5 +1,6 @@
 import { ApiError } from '../../lib/ApiError.js';
 import { present } from '../../lib/present.js';
+import { revalidate } from '../../lib/revalidate.js';
 import { Menu } from './model.js';
 
 const locations = ['header', 'footer', 'legal'] as const;
@@ -23,5 +24,6 @@ export async function updateMenu(location: string, items: unknown[]) {
     { $set: { items }, $setOnInsert: { location } },
     { new: true, upsert: true },
   );
+  await revalidate(['menus', `menu:${location}`]);
   return present(menu);
 }

@@ -52,31 +52,74 @@ function LoginForm() {
 
   return (
     <div className="login-card">
-      <HopeLogo variant="mark" className="page-hero-mark" />
-      <h1>{forgot ? 'Reset password' : 'Staff sign in'}</h1>
-      <p>{forgot ? 'We will email a link that lasts one hour.' : 'For people who edit Our Hope Foundation.'}</p>
+      <div className="login-card-brand">
+        <HopeLogo variant="mark" className="login-mark" />
+        <div>
+          <p className="eyebrow">Staff</p>
+          <h1>{forgot ? 'Reset password' : 'Sign in'}</h1>
+        </div>
+      </div>
+      <p className="login-lede">
+        {forgot ? 'We will email a link that lasts one hour.' : 'Edit pages, programs, and resources for Our Hope Foundation.'}
+      </p>
       <form onSubmit={onSubmit} className="stack-form">
-        <Field label="Email" name="email" type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
+        <Field
+          label="Email"
+          name="email"
+          type="email"
+          required
+          autoComplete="username"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
         {forgot ? null : (
-          <Field label="Password" name="password" type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <Field
+            label="Password"
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
         )}
         {info ? <p className="notice">{info}</p> : null}
-        {error ? <p className="field-error" role="alert">{error}</p> : null}
-        <Button type="submit" disabled={pending}>{pending ? 'Please wait…' : forgot ? 'Send link' : 'Sign in'}</Button>
+        {error ? (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Please wait…' : forgot ? 'Send link' : 'Sign in'}
+        </Button>
       </form>
-      <p>
-        <button type="button" className="btn btn-ghost" onClick={() => { setForgot((value) => !value); setError(''); setInfo(''); }}>
+      <div className="login-card-footer">
+        <button
+          type="button"
+          className="btn btn-ghost btn-small"
+          onClick={() => {
+            setForgot((value) => !value);
+            setError('');
+            setInfo('');
+          }}
+        >
           {forgot ? 'Back to sign in' : 'Forgot password'}
         </button>
-      </p>
-      <p><Link href="/">Return to the public site</Link></p>
+        <Link href="/">Public site</Link>
+      </div>
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<p>Loading sign in…</p>}>
+    <Suspense
+      fallback={
+        <div className="login-card">
+          <p>Loading sign in…</p>
+        </div>
+      }
+    >
       <LoginForm />
     </Suspense>
   );

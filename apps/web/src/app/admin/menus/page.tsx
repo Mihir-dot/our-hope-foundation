@@ -49,10 +49,14 @@ export default function MenusPage() {
   if (loading) return <Spinner label="Loading menus" />;
 
   return (
-    <section>
-      <p className="eyebrow">Admin</p>
-      <h1>Menus</h1>
-      <p>Header, footer, and legal links. A child link sits under its parent.</p>
+    <section className="admin-page">
+      <header className="admin-page-head">
+        <div>
+          <p className="eyebrow">Navigation</p>
+          <h1>Menus</h1>
+          <p className="lede">Header, footer, and legal links. A child link sits under its parent.</p>
+        </div>
+      </header>
       {message ? <p className="notice">{message}</p> : null}
       {error ? <p className="notice bad" role="alert">{error}</p> : null}
       {locations.map((location) => (
@@ -84,8 +88,8 @@ function MenuEditor({
   }
 
   return (
-    <section className="card" style={{ marginTop: '1rem' }}>
-      <h2 style={{ textTransform: 'capitalize' }}>{location}</h2>
+    <section className="admin-panel">
+      <h2 style={{ textTransform: 'capitalize', marginTop: 0 }}>{location}</h2>
       {items.map((item, index) => (
         <div key={`${location}-${index}`} className="form-grid two" style={{ marginBottom: '0.8rem' }}>
           <Field label="Label" name={`${location}-label-${index}`} value={item.label} onChange={(event) => edit(index, { label: event.target.value })} />

@@ -13,7 +13,10 @@ export default async function ThankYouPage({
 }) {
   const { session_id: sessionId } = await searchParams;
   const session = sessionId
-    ? await serverFetch<{ status: string; amountCents: number; frequency: string }>(`/donations/session/${encodeURIComponent(sessionId)}`)
+    ? await serverFetch<{ status: string; amountCents: number; frequency: string }>(
+        `/donations/session/${encodeURIComponent(sessionId)}`,
+        { revalidate: 0 },
+      )
     : null;
   const data = session?.data;
 

@@ -91,11 +91,15 @@ export default function SettingsPage() {
   if (loading) return <Spinner label="Loading settings" />;
 
   return (
-    <section>
-      <p className="eyebrow">Admin</p>
-      <h1>Settings</h1>
-      <p>Only an owner can change the public charity record.</p>
-      <form onSubmit={save} className="form-grid two card">
+    <section className="admin-page">
+      <header className="admin-page-head">
+        <div>
+          <p className="eyebrow">Organisation</p>
+          <h1>Settings</h1>
+          <p className="lede">Only an owner can change the public charity record.</p>
+        </div>
+      </header>
+      <form onSubmit={save} className="form-grid two admin-panel admin-form">
         <Field label="Legal name" name="legalName" value={form.legalName || ''} onChange={(event) => set('legalName', event.target.value)} />
         <Field label="Email" name="email" type="email" value={form.email || ''} onChange={(event) => set('email', event.target.value)} />
         <Field label="Tagline" name="tagline" value={form.tagline || ''} onChange={(event) => set('tagline', event.target.value)} className="span-2" />
