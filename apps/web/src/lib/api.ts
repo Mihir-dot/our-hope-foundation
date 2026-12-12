@@ -84,7 +84,17 @@ export class ApiError extends Error {
 
 export function apiUrl(path: string) {
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  return `${API_URL}${path.startsWith('/') ? path : `/${path}`}`;
+  const suffix = path.startsWith('/') ? path : `/${path}`;
+  if (typeof window === 'undefined') return `${API_URL}${suffix}`;
+  try {
+    const configured = new URL(API_URL, window.location.origin);
+    if (configured.host === window.location.host) return `${API_URL.replace(/\/$/, '')}${suffix}`;
+  } catch {
+    // Fall through to the same-origin proxy.
+  }
+  // Browser calls go through /api/v1 so the refresh cookie is set on this origin.
+  // Next middleware on :3000 cannot see a cookie stored for the API on :4000.
+  return `/api/v1${suffix}`;
 }
 
 async function readBody<T>(res: Response): Promise<Success<T>> {
@@ -103,18 +113,49 @@ async function readBody<T>(res: Response): Promise<Success<T>> {
   return { data: json.data as T, meta: json.meta };
 }
 
+const FIELD_LABELS: Record<string, string> = {
+  slug: 'Web address',
+  title: 'Title',
+  name: 'Name',
+  email: 'Email address',
+  password: 'Password',
+  message: 'Message',
+  startAt: 'Start date and time',
+  endAt: 'End date and time',
+  onlineUrl: 'Online meeting link',
+  externalUrl: 'External link',
+  capacity: 'Capacity',
+  transcript: 'Transcript',
+};
+
+function friendlyFieldError(field: string, raw: string) {
+  const label = FIELD_LABELS[field] || field;
+  if (field === 'slug' && raw.toLowerCase().includes('invalid')) {
+    return `${label}: Use only lowercase letters, numbers, and hyphens (for example, understanding-autism).`;
+  }
+  if (raw === 'Required') return `${label}: This field cannot be left blank.`;
+  if (raw === 'Invalid email') return `${label}: Please enter a valid email address.`;
+  if (raw === 'Invalid url') return `${label}: Please enter a full link starting with https://`;
+  const minMatch = raw.match(/at least (\d+) character/i);
+  if (minMatch) return `${label}: Please write at least ${minMatch[1]} characters.`;
+  return `${label}: ${raw}`;
+}
+
 export function errorText(error: unknown) {
   if (error instanceof ApiError) {
     const details = error.details as { fieldErrors?: Record<string, string[]> } | undefined;
     const fieldErrors = details?.fieldErrors;
     if (fieldErrors) {
       const first = Object.entries(fieldErrors).find(([, messages]) => messages?.length);
-      if (first?.[1]?.[0]) return `${first[0]}: ${first[1][0]}`;
+      if (first?.[1]?.[0]) return friendlyFieldError(first[0], first[1][0]);
+    }
+    if (error.message === 'Duplicate record') {
+      return 'An item with that same web address or email already exists. Please use a different one.';
     }
     return error.message;
   }
   if (error instanceof Error) return error.message;
-  return 'Something went wrong';
+  return 'Something went wrong. Please try again.';
 }
 
 type ServerFetchOptions = {

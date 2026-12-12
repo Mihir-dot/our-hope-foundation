@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { eventImage, programImage, resourceImage, storyImage } from '@/lib/media';
+import { eventImage, isCmsMediaUrl, programImage, resourceImage, storyImage } from '@/lib/media';
 import { formatSydneyDate, labelize } from '@/lib/format';
 import type { EventItem, Pathway, Program, Resource, Story } from '@/lib/types';
 
@@ -13,6 +13,7 @@ function MediaCover({ src, alt }: { src: string; alt: string }) {
         alt={alt}
         fill
         quality={70}
+        unoptimized={isCmsMediaUrl(src)}
         sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 360px"
         className="card-media-img"
       />
@@ -31,25 +32,27 @@ export function ProgramCard({ program, index = 0 }: { program: Program; index?: 
         </div>
         <h3>{program.title}</h3>
         {program.summary ? <p>{program.summary}</p> : null}
-        <span className="learn-more">Learn more →</span>
+        <span className="learn-more">View Program →</span>
       </div>
     </Card>
   );
 }
 
 export function EventCard({ event, index = 0 }: { event: EventItem; index?: number }) {
+  const upcoming = event.endAt ? new Date(event.endAt).getTime() > Date.now() : true;
+  const location = [event.venueName, event.state].filter(Boolean).join(', ') || (event.format === 'online' ? 'Online' : '');
   return (
     <Card href={`/events/${event.slug}`} className="card-premium">
-      <MediaCover src={eventImage(event.slug, index)} alt={event.title} />
+      <MediaCover src={eventImage(event.slug, index, event.coverId)} alt={event.title} />
       <div className="card-body">
         <div className="card-top">
           {event.format ? <Badge tone="info">{labelize(event.format)}</Badge> : null}
-          {event.state ? <span className="meta">{event.state}</span> : null}
+          {location ? <span className="meta">{location}</span> : null}
         </div>
         <p className="meta">{formatSydneyDate(event.startAt)}</p>
         <h3>{event.title}</h3>
         {event.summary ? <p>{event.summary}</p> : null}
-        <span className="learn-more">View event →</span>
+        <span className="learn-more">{upcoming ? 'Register →' : 'View event →'}</span>
       </div>
     </Card>
   );

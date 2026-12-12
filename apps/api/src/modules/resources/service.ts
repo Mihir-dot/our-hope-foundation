@@ -76,19 +76,28 @@ export async function createResource(input: ResourceInput) {
 
 export async function updateResource(id: string, patch: Partial<ResourceInput>) {
   const doc = await getById(id);
+  const prevSlug = doc.slug;
+  const wasPublished = doc.status === 'published';
   assign(doc, patch);
   assertTranscript(doc);
   if (doc.status === 'published' && !doc.publishedAt) doc.publishedAt = new Date();
   await doc.save();
-  if (doc.status === 'published') await revalidate([`resource:${doc.slug}`, 'resources']);
+  if (wasPublished || doc.status === 'published' || prevSlug !== doc.slug) {
+    await revalidate(Array.from(new Set([`resource:${prevSlug}`, `resource:${doc.slug}`, 'resources'])));
+  }
   return present(doc);
 }
 
-export async function archiveResource(id: string) {
+export async function archiveResource(id: string, permanent = false) {
   const doc = await getById(id);
-  doc.status = 'archived';
-  await doc.save();
-  await revalidate([`resource:${doc.slug}`, 'resources']);
+  const slug = doc.slug;
+  if (permanent) {
+    await doc.deleteOne();
+  } else {
+    doc.status = 'archived';
+    await doc.save();
+  }
+  await revalidate([`resource:${slug}`, 'resources']);
 }
 
 export async function downloadResource(slug: string) {

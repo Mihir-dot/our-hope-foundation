@@ -79,6 +79,11 @@ export const blockTypes = [
   'logoCloud',
   'splitFeature',
   'trustRow',
+  'missionVision',
+  'valuesRow',
+  'teamList',
+  'exploreLearn',
+  'newsletterContact',
 ] as const;
 
 export type Topic = (typeof topics)[number];

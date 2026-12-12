@@ -61,15 +61,24 @@ export async function createProgram(input: ProgramInput) {
 
 export async function updateProgram(id: string, patch: Partial<ProgramInput>) {
   const doc = await getById(id);
+  const prevSlug = doc.slug;
+  const wasPublished = doc.status === 'published';
   assign(doc, patch);
   await doc.save();
-  if (doc.status === 'published') await revalidate([`program:${doc.slug}`, 'programs']);
+  if (wasPublished || doc.status === 'published' || prevSlug !== doc.slug) {
+    await revalidate(Array.from(new Set([`program:${prevSlug}`, `program:${doc.slug}`, 'programs'])));
+  }
   return present(doc);
 }
 
-export async function archiveProgram(id: string) {
+export async function archiveProgram(id: string, permanent = false) {
   const doc = await getById(id);
-  doc.status = 'archived';
-  await doc.save();
-  await revalidate([`program:${doc.slug}`, 'programs']);
+  const slug = doc.slug;
+  if (permanent) {
+    await doc.deleteOne();
+  } else {
+    doc.status = 'archived';
+    await doc.save();
+  }
+  await revalidate([`program:${slug}`, 'programs']);
 }

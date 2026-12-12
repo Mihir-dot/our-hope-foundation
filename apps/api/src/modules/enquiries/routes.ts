@@ -4,7 +4,7 @@ import { enquiryCreateSchema, enquiryStatuses, objectIdSchema } from '@ohf/share
 import { actionLimiter } from '../../middleware/rateLimit.js';
 import { authenticate, authorize } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
-import { create, getOne, list, update } from './controller.js';
+import { create, getOne, list, remove, update } from './controller.js';
 
 const idParam = z.object({ id: objectIdSchema });
 const patchSchema = z.object({
@@ -21,3 +21,4 @@ enquiriesAdminRouter.use(authenticate, authorize('admin'));
 enquiriesAdminRouter.get('/', list);
 enquiriesAdminRouter.get('/:id', validate(idParam, 'params'), getOne);
 enquiriesAdminRouter.patch('/:id', validate(idParam, 'params'), validate(patchSchema), update);
+enquiriesAdminRouter.delete('/:id', validate(idParam, 'params'), remove);

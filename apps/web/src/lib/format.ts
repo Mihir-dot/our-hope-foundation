@@ -80,11 +80,54 @@ export function sydneyInputToIso(value: string) {
   return new Date(`${datePart}T${timePart}:00${match[1]}${hours}:${minutes}`).toISOString();
 }
 
+const ALLOWED_TAGS = new Set([
+  'p',
+  'br',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  'h2',
+  'h3',
+  'h4',
+  'ul',
+  'ol',
+  'li',
+  'blockquote',
+  'hr',
+  'a',
+]);
+
+function safeHref(raw: string) {
+  const value = raw.trim();
+  if (!value) return '';
+  if (value.startsWith('/') && !value.startsWith('//')) return value;
+  if (value.startsWith('#')) return value;
+  if (/^(https?:|mailto:|tel:)/i.test(value)) return value;
+  return '';
+}
+
 export function sanitizeHtml(html: string) {
-  return html
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, '')
-    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
-    .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
+  const stripped = String(html || '')
+    .replace(/<(script|style|iframe|object|embed|svg|math|form|textarea|input|button|select|meta|link|base)[\s\S]*?>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(script|style|iframe|object|embed|svg|math|form|textarea|input|button|select|meta|link|base)\b[^>]*\/?>/gi, '');
+
+  return stripped.replace(/<\/?([a-z][a-z0-9]*)\b([^>]*)>/gi, (full, rawTag: string, attrs: string) => {
+    const tag = rawTag.toLowerCase();
+    if (!ALLOWED_TAGS.has(tag)) return '';
+    if (full.startsWith('</')) return `</${tag}>`;
+    if (tag === 'br' || tag === 'hr') return `<${tag}>`;
+    if (tag === 'a') {
+      const match = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+      const href = safeHref(match?.[1] ?? match?.[2] ?? match?.[3] ?? '');
+      if (!href) return '<a>';
+      const external = /^https?:/i.test(href);
+      const safeAttr = href.replace(/"/g, '&quot;');
+      return external
+        ? `<a href="${safeAttr}" rel="noopener noreferrer" target="_blank">`
+        : `<a href="${safeAttr}">`;
+    }
+    return `<${tag}>`;
+  });
 }

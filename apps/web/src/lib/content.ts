@@ -12,6 +12,7 @@ import type {
   SearchResults,
   SiteSettings,
   Story,
+  TeamMember,
 } from './types';
 
 export function first(value: string | string[] | undefined) {
@@ -36,6 +37,10 @@ async function list<T>(
 ): Promise<ListResult<T>> {
   const result = await serverFetch<T[]>(`${path}${qs(params)}`, { tags });
   return { items: result?.data ?? [], meta: result?.meta };
+}
+
+export function listPages(params: Record<string, string | number | undefined | null> = {}) {
+  return list<PageDoc>('/pages', params, ['pages']);
 }
 
 export const getPage = cache(async (slug: string) => {
@@ -123,6 +128,17 @@ export function listPathways(params: Record<string, string | number | undefined 
   return list<Pathway>('/pathways', params, ['pathways']);
 }
 
+export function listTeam(params: Record<string, string | number | undefined | null> = {}) {
+  return list<TeamMember>('/team', params, ['team']);
+}
+
+export const getTeamMember = cache(async (slug: string) => {
+  const result = await serverFetch<TeamMember>(`/team/${slug}`, {
+    tags: ['team', `team:${slug}`],
+  });
+  return result?.data ?? null;
+});
+
 export const getPathway = cache(async (slug: string) => {
   const result = await serverFetch<Pathway>(`/pathways/${slug}`, {
     tags: ['pathways', `pathway:${slug}`],
@@ -133,16 +149,17 @@ export const getPathway = cache(async (slug: string) => {
 export function searchContent(q: string) {
   return serverFetch<SearchResults>(`/search${qs({ q })}`, {
     revalidate: 0,
-    tags: ['programs', 'resources', 'stories', 'events'],
-  }).then((result) => result?.data ?? { programs: [], resources: [], stories: [], events: [] });
+    tags: ['programs', 'resources', 'stories', 'events', 'pathways', 'team', 'pages'],
+  }).then((result) => result?.data ?? { programs: [], resources: [], stories: [], events: [], pathways: [], team: [], pages: [] });
 }
 
 export const fallbackHeader: MenuItem[] = [...primaryNav, { label: 'Donate', href: '/donate' }];
 
 export const fallbackFooter: MenuItem[] = [
   { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Explore & Learn', href: '/explore' },
   { label: 'Programs', href: '/programs' },
+  { label: 'Contact Us', href: '/contact' },
   { label: 'Donate', href: '/donate' },
 ];
 

@@ -78,6 +78,18 @@ export type Speaker = {
   photoId?: string | null;
 };
 
+export type TeamMember = {
+  id?: string;
+  name: string;
+  slug: string;
+  position?: string;
+  bio?: string;
+  photoId?: string | null;
+  sortOrder?: number;
+  status?: string;
+  seo?: Seo;
+};
+
 export type EventItem = {
   id?: string;
   title: string;
@@ -93,6 +105,7 @@ export type EventItem = {
   state?: string;
   onlineUrl?: string;
   capacity?: number;
+  coverId?: string | null;
   speakers?: Speaker[];
   speakerIds?: string[];
   status?: string;
@@ -153,6 +166,9 @@ export type SearchResults = {
   resources: Resource[];
   stories: Story[];
   events: EventItem[];
+  pathways?: Pathway[];
+  team?: TeamMember[];
+  pages?: PageDoc[];
 };
 
 export type Enquiry = {

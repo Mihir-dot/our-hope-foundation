@@ -26,7 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <NavigationEffects />
       <WarmRoutes />
       <div className="site-shell">
-        <SiteHeader items={chrome.header} />
+        <SiteHeader items={chrome.header} settings={chrome.settings} />
         <main id="main">{children}</main>
         <SiteFooter settings={chrome.settings} footer={chrome.footer} legal={chrome.legal} />
       </div>

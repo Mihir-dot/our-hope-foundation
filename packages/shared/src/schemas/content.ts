@@ -61,6 +61,17 @@ export const speakerUpsertSchema = z.object({
   photoId: objectIdSchema.optional().nullable(),
 });
 
+export const teamMemberUpsertSchema = z.object({
+  name: nameSchema,
+  slug: slugSchema,
+  position: z.string().max(160).default(''),
+  bio: z.string().max(4000).default(''),
+  photoId: objectIdSchema.optional().nullable(),
+  sortOrder: z.number().int().min(0).max(9999).default(0),
+  status: statusSchema.default('draft'),
+  seo: seoSchema.optional(),
+});
+
 export const eventUpsertSchema = z.object({
   title: z.string().min(1).max(200),
   slug: slugSchema,

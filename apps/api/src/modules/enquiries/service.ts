@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { enquiryCreateSchema, enquiryStatuses } from '@ohf/shared';
 import { ApiError } from '../../lib/ApiError.js';
+import { escapeHtml } from '../../lib/html.js';
 import { listQuery, queryString } from '../../lib/listQuery.js';
 import { sendMail } from '../../lib/mail.js';
 import { present } from '../../lib/present.js';
@@ -31,13 +32,13 @@ export async function createEnquiry(input: EnquiryInput, ip?: string) {
     to: inbox,
     subject: `New ${doc.type} enquiry from ${doc.name}`,
     text: `${doc.name} <${doc.email}>\n${doc.phone}\n\n${doc.message}`,
-    html: `<p><strong>${doc.name}</strong> &lt;${doc.email}&gt;</p><p>${doc.message}</p>`,
+    html: `<p><strong>${escapeHtml(doc.name)}</strong> &lt;${escapeHtml(doc.email)}&gt;</p><p>${escapeHtml(doc.message).replace(/\n/g, '<br>')}</p>`,
   });
   await sendMail({
     to: doc.email,
     subject: 'We received your message — Our Hope Foundation',
     text: `Thank you ${doc.name}. We have your ${doc.type} enquiry and will reply from ${inbox}.`,
-    html: `<p>Thank you ${doc.name}. We have your enquiry and will reply from ${inbox}.</p>`,
+    html: `<p>Thank you ${escapeHtml(doc.name)}. We have your enquiry and will reply from ${escapeHtml(inbox)}.</p>`,
   });
   return present(doc);
 }
@@ -69,4 +70,10 @@ export async function updateEnquiry(
   if (patch.assigneeId !== undefined) doc.assigneeId = patch.assigneeId;
   await doc.save();
   return present(doc);
+}
+
+export async function deleteEnquiry(id: string) {
+  const doc = await Enquiry.findById(id);
+  if (!doc) throw ApiError.notFound('Enquiry not found');
+  await doc.deleteOne();
 }

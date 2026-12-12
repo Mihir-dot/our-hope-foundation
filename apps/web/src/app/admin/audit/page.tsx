@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Field } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/Spinner';
 import { clientFetch, errorText } from '@/lib/api';
 import { formatSydneyDate } from '@/lib/format';
@@ -11,23 +13,33 @@ type AuditRow = {
   entity?: string;
   entityId?: string;
   summary?: string;
+  actorName?: string;
+  actorEmail?: string;
   ip?: string;
   at?: string;
 };
 
 export default function AuditPage() {
   const [rows, setRows] = useState<AuditRow[] | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
+  const [q, setQ] = useState('');
   const [error, setError] = useState('');
 
+  async function load(query = q) {
+    setError('');
+    try {
+      const params = new URLSearchParams({ limit: '50' });
+      if (query.trim()) params.set('q', query.trim());
+      const result = await clientFetch<AuditRow[]>(`/admin/audit?${params}`);
+      setRows(Array.isArray(result.data) ? result.data : []);
+    } catch (err) {
+      setError(errorText(err));
+      setRows([]);
+    }
+  }
+
   useEffect(() => {
-    clientFetch<AuditRow[]>('/admin/audit?limit=50')
-      .then((result) => setRows(Array.isArray(result.data) ? result.data : []))
-      .catch((err) => {
-        const message = errorText(err);
-        if (message.toLowerCase().includes('not found') || message.toLowerCase().includes('forbidden')) setUnavailable(true);
-        else setError(message);
-      });
+    load('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -35,36 +47,49 @@ export default function AuditPage() {
       <header className="admin-page-head">
         <div>
           <p className="eyebrow">Security</p>
-          <h1>Audit</h1>
-          <p className="lede">Sign-ins, publishes, edits, and deletions with the staff member, action, and time.</p>
+          <h1>Activity &amp; Audit Log</h1>
+          <p className="admin-effect-banner">
+            <strong>Internal log:</strong> Tracks staff sign-ins, edits, publishes, and deletions. Nothing here is shown on the public website.
+          </p>
         </div>
       </header>
+
+      <div className="admin-toolbar">
+        <form
+          className="admin-search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            load(q);
+          }}
+        >
+          <Field label="Filter activity" name="q" placeholder="Search by action or section…" value={q} onChange={(event) => setQ(event.target.value)} />
+          <button className="btn btn-secondary" type="submit">Filter</button>
+        </form>
+      </div>
+
       {error ? <p className="notice bad" role="alert">{error}</p> : null}
-      {unavailable ? (
-        <div className="admin-panel">
-          <h2>Log is kept on the server</h2>
-          <p>This API records audit entries for content changes and sign-ins. It does not publish a list route yet, so the entries stay in the database rather than this screen.</p>
-        </div>
-      ) : null}
-      {rows === null && !unavailable && !error ? <Spinner label="Loading the audit log" /> : null}
+      {rows === null && !error ? <Spinner label="Loading activity log" /> : null}
+      {rows !== null && rows.length === 0 && !error ? <EmptyState title="No matching activity yet" /> : null}
       {rows?.length ? (
         <div className="table-wrap admin-panel">
           <table className="data">
             <thead>
               <tr>
-                <th>When</th>
+                <th>When (Sydney)</th>
+                <th>Staff member</th>
                 <th>Action</th>
-                <th>Record</th>
-                <th>Summary</th>
+                <th>Section</th>
+                <th>Details</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row, index) => (
                 <tr key={row.id || index}>
                   <td>{formatSydneyDate(row.at)}</td>
-                  <td>{row.action}</td>
-                  <td>{row.entity} {row.entityId}</td>
-                  <td>{row.summary}</td>
+                  <td>{row.actorName || row.actorEmail || 'System'}</td>
+                  <td><code>{row.action}</code></td>
+                  <td>{row.entity}</td>
+                  <td>{row.summary || row.entityId || '—'}</td>
                 </tr>
               ))}
             </tbody>

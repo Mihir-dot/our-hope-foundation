@@ -12,6 +12,7 @@ import { Program } from '../modules/programs/model.js';
 import { Resource } from '../modules/resources/model.js';
 import { Speaker } from '../modules/speakers/model.js';
 import { Story } from '../modules/stories/model.js';
+import { TeamMember } from '../modules/team/model.js';
 import { User } from '../modules/users/model.js';
 import { settingsDefaults } from '../modules/settings/service.js';
 import { Settings } from '../modules/settings/model.js';
@@ -219,6 +220,20 @@ async function seed() {
     {
       location: 'header',
       items: [
+        { label: 'Home', href: '/' },
+        {
+          label: 'Explore & Learn',
+          href: '/explore',
+          description: 'Pathways, resources, stories, articles and downloads.',
+          children: [
+            { label: 'Explore & Learn hub', href: '/explore' },
+            { label: 'Learning pathways', href: '/learn' },
+            { label: 'Resources', href: '/resources' },
+            { label: 'Stories', href: '/stories' },
+            { label: 'Articles & guides', href: '/resources?type=article' },
+            { label: 'Videos & downloads', href: '/resources?type=webinar-recording' },
+          ],
+        },
         {
           label: 'Programs',
           href: '/programs',
@@ -228,33 +243,7 @@ async function seed() {
             { label: 'Understanding Autism', href: '/programs/understanding-autism' },
             { label: 'Communication Strategies', href: '/programs/communication-strategies' },
             { label: 'Positive Behaviour Support', href: '/programs/positive-behaviour-support' },
-            { label: 'Daily Living Skills', href: '/programs/daily-living-skills' },
-            { label: 'Community Participation', href: '/programs/community-participation' },
             { label: 'NDIS Navigation', href: '/programs/ndis-navigation' },
-          ],
-        },
-        {
-          label: 'Learn',
-          href: '/learn',
-          description: 'Reading pathways that match where your family is right now.',
-          children: [
-            { label: 'All pathways', href: '/learn' },
-            { label: 'New to autism', href: '/learn/new-to-autism' },
-            { label: 'School and daily life', href: '/learn/school-and-daily-life' },
-            { label: 'NDIS for families', href: '/learn/ndis-for-families' },
-          ],
-        },
-        {
-          label: 'Resources',
-          href: '/resources',
-          description: 'Tip sheets, articles and recordings you can use at home.',
-          children: [
-            { label: 'Resource library', href: '/resources' },
-            { label: 'First weeks after diagnosis', href: '/resources/first-weeks-after-diagnosis' },
-            { label: 'Communication at home', href: '/resources/communication-at-home' },
-            { label: 'Visual supports starter', href: '/resources/visual-supports-starter' },
-            { label: 'When behaviour gets loud', href: '/resources/understanding-behaviour' },
-            { label: 'Reading an NDIS plan', href: '/resources/reading-an-ndis-plan' },
           ],
         },
         {
@@ -262,42 +251,28 @@ async function seed() {
           href: '/events',
           description: 'Webinars and community sessions across Australia.',
           children: [
-            { label: 'Upcoming events', href: '/events' },
-            { label: 'Get involved', href: '/get-involved' },
-            { label: 'Contact us', href: '/contact' },
+            { label: 'Upcoming events', href: '/events?when=upcoming' },
+            { label: 'Past events', href: '/events?when=past' },
           ],
         },
         {
-          label: 'Stories',
-          href: '/stories',
-          description: 'Real family moments — honest, useful and hopeful.',
-          children: [
-            { label: 'All stories', href: '/stories' },
-            { label: 'About Our Hope', href: '/about' },
-            { label: 'Get involved', href: '/get-involved' },
-          ],
-        },
-        {
-          label: 'About',
-          href: '/about',
-          description: 'Who we are, how we work, and how to reach us.',
-          children: [
-            { label: 'About us', href: '/about' },
-            { label: 'Contact', href: '/contact' },
-            { label: 'Accessibility', href: '/accessibility' },
-            { label: 'Child safety', href: '/child-safety' },
-            { label: 'Privacy', href: '/privacy' },
-          ],
-        },
-        {
-          label: 'Get involved',
+          label: 'Get Involved',
           href: '/get-involved',
-          description: 'Donate, enquire, volunteer or partner with us.',
+          description: 'Volunteer, partner, or support the Foundation.',
           children: [
             { label: 'Ways to help', href: '/get-involved' },
-            { label: 'Donate', href: '/donate' },
-            { label: 'Contact / enquire', href: '/contact' },
-            { label: 'Donor terms', href: '/donor-terms' },
+            { label: 'Volunteer', href: '/get-involved/volunteer' },
+            { label: 'Partnerships', href: '/get-involved/partnerships' },
+            { label: 'Support Our Foundation', href: '/get-involved/support' },
+          ],
+        },
+        {
+          label: 'Contact Us',
+          href: '/contact',
+          description: 'Contact details and the enquiry form.',
+          children: [
+            { label: 'Contact & enquiry', href: '/contact' },
+            { label: 'About Our Hope', href: '/about' },
           ],
         },
         { label: 'Donate', href: '/donate' },
@@ -307,8 +282,9 @@ async function seed() {
       location: 'footer',
       items: [
         { label: 'About', href: '/about' },
-        { label: 'Contact', href: '/contact' },
+        { label: 'Explore & Learn', href: '/explore' },
         { label: 'Programs', href: '/programs' },
+        { label: 'Contact Us', href: '/contact' },
         { label: 'Donate', href: '/donate' },
       ],
     },
@@ -345,158 +321,114 @@ async function seed() {
             eyebrow: brand.missionLine,
             title: brand.heroHeadline,
             text: 'Practical education, resources and connection for parents and carers of children with disability across Australia.',
-            primaryCta: { label: 'Explore programs', href: '/programs' },
-            secondaryCta: { label: 'Donate', href: '/donate' },
+            primaryCta: { label: 'Explore Our Work', href: '/explore' },
+            secondaryCta: { label: 'Donate Now', href: '/donate' },
             image: '/media/hero-family.jpg',
             imageAlt: 'Family learning together at home',
           },
         },
         {
-          id: 'home-modules',
-          type: 'moduleGrid',
+          id: 'home-who',
+          type: 'splitFeature',
           data: {
-            eyebrow: 'What we offer',
-            title: 'Support for every stage of family life',
-            text: 'Explore programs, learning pathways, resources and ways to get involved — hover a module to see related links.',
+            eyebrow: 'Who We Are',
+            title: 'Our Hope Foundation',
+            text: 'Placeholder introduction — the Foundation will approve the final Who We Are wording.',
+            cta: { label: 'Read more about us', href: '/about' },
+          },
+        },
+        {
+          id: 'home-mission-vision',
+          type: 'missionVision',
+          data: {
+            title: 'Our Mission & Vision',
+            mission: 'Placeholder mission — approved wording will replace this text.',
+            vision: 'Placeholder vision — approved wording will replace this text.',
+          },
+        },
+        {
+          id: 'home-what-we-do',
+          type: 'cardGrid',
+          data: {
+            eyebrow: 'What We Do',
+            title: 'Education, resources and community',
             items: [
-              {
-                title: 'Programs',
-                summary: 'Workshops and webinars for parents, carers, siblings and guardians.',
-                href: '/programs',
-                icon: 'compass',
-                links: [
-                  { label: 'All programs', href: '/programs' },
-                  { label: 'Understanding Autism', href: '/programs/understanding-autism' },
-                  { label: 'NDIS Navigation', href: '/programs/ndis-navigation' },
-                ],
-              },
-              {
-                title: 'Learn',
-                summary: 'Curated reading pathways for the stage your family is in.',
-                href: '/learn',
-                icon: 'school',
-                links: [
-                  { label: 'All pathways', href: '/learn' },
-                  { label: 'New to autism', href: '/learn/new-to-autism' },
-                  { label: 'NDIS for families', href: '/learn/ndis-for-families' },
-                ],
-              },
-              {
-                title: 'Resources',
-                summary: 'Tip sheets, articles and recordings you can use straight away.',
-                href: '/resources',
-                icon: 'signpost',
-                links: [
-                  { label: 'Resource library', href: '/resources' },
-                  { label: 'First weeks after diagnosis', href: '/resources/first-weeks-after-diagnosis' },
-                  { label: 'Communication at home', href: '/resources/communication-at-home' },
-                ],
-              },
-              {
-                title: 'Events',
-                summary: 'Live webinars and community sessions across Australia.',
-                href: '/events',
-                icon: 'heart',
-                links: [
-                  { label: 'Upcoming events', href: '/events' },
-                  { label: 'Get involved', href: '/get-involved' },
-                ],
-              },
-              {
-                title: 'Stories',
-                summary: 'Honest family moments that help others feel less alone.',
-                href: '/stories',
-                icon: 'heart',
-                links: [
-                  { label: 'All stories', href: '/stories' },
-                  { label: 'About Our Hope', href: '/about' },
-                ],
-              },
-              {
-                title: 'Get involved',
-                summary: 'Donate, enquire, volunteer or partner with the foundation.',
-                href: '/get-involved',
-                icon: 'compass',
-                links: [
-                  { label: 'Ways to help', href: '/get-involved' },
-                  { label: 'Donate', href: '/donate' },
-                  { label: 'Contact', href: '/contact' },
-                ],
-              },
-              {
-                title: 'Contact',
-                summary: 'Ask a question about programs, partnerships or media.',
-                href: '/contact',
-                icon: 'signpost',
-                links: [
-                  { label: 'Enquiry form', href: '/contact' },
-                  { label: 'About us', href: '/about' },
-                ],
-              },
-              {
-                title: 'Donate',
-                summary: 'Fund workshops, resources and community events for families.',
-                href: '/donate',
-                icon: 'heart',
-                links: [
-                  { label: 'Give now', href: '/donate' },
-                  { label: 'Donor terms', href: '/donor-terms' },
-                ],
-              },
+              { eyebrow: 'Learn', title: 'Programs', text: 'Workshops and webinars for families.', href: '/programs' },
+              { eyebrow: 'Read', title: 'Resources', text: 'Tip sheets, articles and recordings.', href: '/resources' },
+              { eyebrow: 'Connect', title: 'Events', text: 'Upcoming webinars and community sessions.', href: '/events' },
             ],
           },
         },
         {
-          id: 'home-stats',
-          type: 'statRow',
+          id: 'home-values',
+          type: 'valuesRow',
           data: {
-            title: 'Our impact',
-            text: 'Numbers that belong to real families across Australia.',
+            title: 'Our Values',
+            items: [
+              { title: 'Respect', text: 'We speak plainly and listen to families.', icon: 'heart' },
+              { title: 'Clarity', text: 'We explain learning without jargon.', icon: 'signpost' },
+              { title: 'Community', text: 'We connect people so no family learns alone.', icon: 'school' },
+            ],
           },
+        },
+        {
+          id: 'home-team',
+          type: 'teamList',
+          data: { title: 'Our Team', text: 'Published team profiles appear here.', limit: 8 },
+        },
+        {
+          id: 'home-explore',
+          type: 'exploreLearn',
+          data: {
+            title: 'Explore & Learn',
+            text: 'Pathways, resources and stories in one place.',
+            items: [
+              { title: 'Learning pathways', text: 'Reading paths for the stage your family is in.', href: '/learn', icon: 'school' },
+              { title: 'Resources', text: 'Tip sheets, articles and recordings you can use this week.', href: '/resources', icon: 'signpost' },
+              { title: 'Stories', text: 'Honest family moments that help others feel less alone.', href: '/stories', icon: 'heart' },
+            ],
+          },
+        },
+        {
+          id: 'home-programs',
+          type: 'programList',
+          data: { title: 'Our Programs', limit: 3, featured: true },
+        },
+        {
+          id: 'home-events',
+          type: 'eventList',
+          data: { title: 'Upcoming Events', limit: 3 },
         },
         {
           id: 'home-involved',
           type: 'cardGrid',
           data: {
-            eyebrow: 'Get involved',
+            eyebrow: 'Get Involved',
             title: 'Help families learn with confidence',
-            text: 'Your time, gift or enquiry keeps practical education within reach.',
             items: [
-              {
-                eyebrow: 'Give',
-                title: 'Make a donation',
-                text: 'Fund workshops, tip sheets and community events.',
-                href: '/donate',
-              },
-              {
-                eyebrow: 'Connect',
-                title: 'Enquire or partner',
-                text: 'Volunteer, media and partnership enquiries welcome.',
-                href: '/contact',
-              },
-              {
-                eyebrow: 'Learn more',
-                title: 'Ways to get involved',
-                text: 'See every path to support Our Hope Foundation.',
-                href: '/get-involved',
-              },
+              { eyebrow: 'Volunteer', title: 'Give your time', text: 'Share skills with families.', href: '/get-involved/volunteer' },
+              { eyebrow: 'Partner', title: 'Partnerships', text: 'Work with the Foundation.', href: '/get-involved/partnerships' },
+              { eyebrow: 'Support', title: 'Support Our Foundation', text: 'Fund practical family education.', href: '/get-involved/support' },
             ],
           },
         },
-        { id: 'home-stories', type: 'storyList', data: { title: 'Stories from families', limit: 3 } },
-        { id: 'home-resources', type: 'resourceList', data: { title: 'From the library', limit: 3 } },
         {
-          id: 'home-trust',
-          type: 'trustRow',
-          data: { title: 'A charity families can read clearly' },
-        },
-        {
-          id: 'home-cta',
+          id: 'home-donate',
           type: 'ctaBand',
           data: {
-            title: 'Give families more good days',
-            text: 'Gifts fund workshops, resources, and community events.',
-            cta: { label: 'Donate', href: '/donate' },
+            title: 'Donate & Support',
+            text: 'Gifts fund workshops, resources and community events.',
+            cta: { label: 'Donate Now', href: '/donate' },
+          },
+        },
+        {
+          id: 'home-newsletter-contact',
+          type: 'newsletterContact',
+          data: {
+            title: 'Letters for families',
+            text: 'Occasional notes about workshops, resources and events. No noise.',
+            contactTitle: 'Talk with us',
+            contactText: 'Program questions, partnerships and media requests are welcome.',
           },
         },
       ],
@@ -529,6 +461,32 @@ async function seed() {
       blocks: rich('get-involved', [
         'Families, volunteers, and partner organisations can all take part. Volunteers who work with people under 18 need a Working with Children Check before they start.',
         'Use the form on this page to tell us how you would like to help. A person from the foundation will reply.',
+      ]),
+    },
+    {
+      title: 'Volunteer',
+      slug: 'volunteer',
+      status: 'published',
+      blocks: rich('volunteer', [
+        'Placeholder volunteer page. The Foundation will approve the final wording before go-live.',
+        'Volunteers who may be around people under 18 need a Working with Children Check before they start.',
+      ]),
+    },
+    {
+      title: 'Partnerships',
+      slug: 'partnerships',
+      status: 'published',
+      blocks: rich('partnerships', [
+        'Placeholder partnerships page. Organisations that want to work with Our Hope Foundation can write through Contact Us.',
+      ]),
+    },
+    {
+      title: 'Support Our Foundation',
+      slug: 'support-our-foundation',
+      status: 'published',
+      blocks: rich('support', [
+        'Placeholder support page. Gifts fund workshops, resources and community events for families.',
+        'Visit Donate to give, or Contact Us if you have another way to help.',
       ]),
     },
     {
@@ -671,6 +629,31 @@ async function seed() {
     const doc = await ensure(Speaker, { name: speaker.name }, speaker);
     speakerIds.set(speaker.name, doc._id);
   }
+
+  await ensure(
+    TeamMember,
+    { slug: 'team-member-one' },
+    {
+      name: 'Team member one',
+      slug: 'team-member-one',
+      position: 'Role placeholder',
+      bio: 'Placeholder biography. Replace with an approved name, photograph and biography from the Foundation.',
+      sortOrder: 1,
+      status: 'published',
+    },
+  );
+  await ensure(
+    TeamMember,
+    { slug: 'team-member-two' },
+    {
+      name: 'Team member two',
+      slug: 'team-member-two',
+      position: 'Role placeholder',
+      bio: 'Placeholder biography. Replace with an approved name, photograph and biography from the Foundation.',
+      sortOrder: 2,
+      status: 'published',
+    },
+  );
 
   const events = [
     {

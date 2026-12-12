@@ -19,7 +19,7 @@ export default async function ResourcePage({ params }: Params) {
   const { slug } = await params;
   const resource = await getResource(slug);
   if (!resource) notFound();
-  const downloadable = Boolean(resource.externalUrl || resource.fileId || resource.type === 'pdf' || resource.type === 'tip-sheet');
+  const downloadable = Boolean(resource.externalUrl || resource.fileId);
 
   return (
     <div className="page-main">

@@ -3,17 +3,20 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { brand } from '@ohf/shared';
 import { HopeLogo } from '@/components/brand/HopeLogo';
 import { HeartPulse, MagneticButton } from '@/components/motion/MagneticButton';
 import { primaryNav } from '@/lib/nav';
-import type { MenuItem } from '@/lib/types';
+import type { MenuItem, SiteSettings } from '@/lib/types';
 
 function hasChildren(item: MenuItem) {
   return Boolean(item.children?.length);
 }
 
-export function SiteHeader({ items }: { items?: MenuItem[] }) {
+export function SiteHeader({ items, settings = null }: { items?: MenuItem[]; settings?: SiteSettings | null }) {
   const source = (items?.length ? items : primaryNav).filter((item) => item.href !== '/donate');
+  const brandName = settings?.legalName || brand.legalName;
+  const brandSub = settings?.tagline?.split('·').slice(0, 2).join(' · ').trim() || 'Nurturing abilities · Inspiring futures';
   const [scrolled, setScrolled] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -110,8 +113,8 @@ export function SiteHeader({ items }: { items?: MenuItem[] }) {
         <Link href="/" className="brand-lockup" onFocus={() => setOpenKey(null)}>
           <HopeLogo variant="mark" decorative className="brand-mark" />
           <span>
-            <strong>Our Hope Foundation</strong>
-            <small>Nurturing abilities · Inspiring futures</small>
+            <strong>{brandName}</strong>
+            <small>{brandSub}</small>
           </span>
         </Link>
 
@@ -120,11 +123,21 @@ export function SiteHeader({ items }: { items?: MenuItem[] }) {
             const key = `${item.label}:${item.href}`;
             const nested = hasChildren(item);
             const isOpen = openKey === key;
+            const active =
+              item.href === '/'
+                ? pathname === '/'
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             if (!nested) {
               return (
                 <div className="nav-item" key={key}>
-                  <Link className="nav-trigger" href={item.href} prefetch onMouseEnter={() => setOpenKey(null)}>
+                  <Link
+                    className="nav-trigger"
+                    href={item.href}
+                    prefetch
+                    aria-current={active ? 'page' : undefined}
+                    onMouseEnter={() => setOpenKey(null)}
+                  >
                     {item.label}
                   </Link>
                 </div>
@@ -203,13 +216,13 @@ export function SiteHeader({ items }: { items?: MenuItem[] }) {
               );
             })}
             <Link href="/donate" onClick={closeMobile}>
-              Donate
+              Donate Now
             </Link>
           </nav>
         </details>
 
-        <MagneticButton href="/donate" className="btn btn-donate btn-small" strength={0}>
-          Donate <HeartPulse />
+        <MagneticButton href="/donate" className="btn btn-donate btn-small btn-glow" strength={10}>
+          Donate Now <HeartPulse />
         </MagneticButton>
       </div>
 
@@ -250,10 +263,10 @@ export function SiteHeader({ items }: { items?: MenuItem[] }) {
             </div>
             <div className="mega-panel-footer" style={{ gridColumn: '1 / -1' }}>
               <Link href="/donate" onClick={() => setOpenKey(null)}>
-                Donate
+                Donate Now
               </Link>
               <Link href="/contact" onClick={() => setOpenKey(null)}>
-                Contact
+                Contact Us
               </Link>
               <Link href="/search" onClick={() => setOpenKey(null)}>
                 Search

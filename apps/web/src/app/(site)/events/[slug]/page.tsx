@@ -6,6 +6,7 @@ import { Prose } from '@/components/site/Prose';
 import { Badge } from '@/components/ui/Badge';
 import { getEvent } from '@/lib/content';
 import { formatSydneyDate, labelize } from '@/lib/format';
+import { cmsMediaUrl } from '@/lib/media';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -21,6 +22,7 @@ export default async function EventPage({ params }: Params) {
   if (!event) notFound();
   const open = event.endAt ? new Date(event.endAt).getTime() > Date.now() : true;
   const place = [event.venueName, event.address, event.state].filter(Boolean).join(', ');
+  const cover = cmsMediaUrl(event.coverId);
 
   return (
     <div className="page-main">
@@ -28,6 +30,12 @@ export default async function EventPage({ params }: Params) {
       <section className="section page-section">
         <div className="container page-layout-2">
           <div className="page-primary">
+            {cover ? (
+              <div className="detail-cover">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={cover} alt={event.title} />
+              </div>
+            ) : null}
             <p className="meta">
               {formatSydneyDate(event.startAt)}
               {event.endAt ? ` – ${formatSydneyDate(event.endAt)}` : ''} · Australia/Sydney

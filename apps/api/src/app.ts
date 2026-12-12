@@ -23,6 +23,7 @@ import pagesRoutes, { pagesAdminRouter } from './modules/pages/routes.js';
 import programsRoutes, { programsAdminRouter } from './modules/programs/routes.js';
 import pathwaysRoutes, { pathwaysAdminRouter } from './modules/pathways/routes.js';
 import speakersRoutes, { speakersAdminRouter } from './modules/speakers/routes.js';
+import teamRoutes, { teamAdminRouter } from './modules/team/routes.js';
 import eventsRoutes, { eventsAdminRouter, registrationsAdminRouter } from './modules/events/routes.js';
 import resourcesRoutes, { resourcesAdminRouter } from './modules/resources/routes.js';
 import storiesRoutes, { storiesAdminRouter } from './modules/stories/routes.js';
@@ -30,6 +31,7 @@ import donationsRoutes, { donationsAdminRouter } from './modules/donations/route
 import enquiriesRoutes, { enquiriesAdminRouter } from './modules/enquiries/routes.js';
 import subscribersRoutes, { subscribersAdminRouter } from './modules/subscribers/routes.js';
 import dashboardRoutes from './modules/dashboard/routes.js';
+import auditRoutes from './modules/audit/routes.js';
 import searchRoutes from './modules/search/routes.js';
 
 export function createApp() {
@@ -73,6 +75,7 @@ export function createApp() {
   api.use('/programs', programsRoutes);
   api.use('/pathways', pathwaysRoutes);
   api.use('/speakers', speakersRoutes);
+  api.use('/team', teamRoutes);
   api.use('/events', eventsRoutes);
   api.use('/resources', resourcesRoutes);
   api.use('/stories', storiesRoutes);
@@ -85,6 +88,7 @@ export function createApp() {
   api.get('/admin/donations.csv', authenticate, authorize('admin', 'finance'), exportDonationsCsv);
   api.get('/admin/subscribers.csv', authenticate, authorize('admin'), exportSubscribersCsv);
   api.use('/admin/dashboard', dashboardRoutes);
+  api.use('/admin/audit', auditRoutes);
   api.use('/admin/users', usersRoutes);
   api.use('/admin/settings', settingsAdminRouter);
   api.use('/admin/media', mediaAdminRoutes);
@@ -93,6 +97,7 @@ export function createApp() {
   api.use('/admin/programs', programsAdminRouter);
   api.use('/admin/pathways', pathwaysAdminRouter);
   api.use('/admin/speakers', speakersAdminRouter);
+  api.use('/admin/team', teamAdminRouter);
   api.use('/admin/events', eventsAdminRouter);
   api.use('/admin/registrations', registrationsAdminRouter);
   api.use('/admin/resources', resourcesAdminRouter);

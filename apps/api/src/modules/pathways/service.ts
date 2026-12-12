@@ -65,15 +65,24 @@ export async function createPathway(input: PathwayInput) {
 
 export async function updatePathway(id: string, patch: Partial<PathwayInput>) {
   const doc = await getById(id);
+  const prevSlug = doc.slug;
+  const wasPublished = doc.status === 'published';
   assign(doc, patch);
   await doc.save();
-  if (doc.status === 'published') await revalidate([`pathway:${doc.slug}`, 'pathways']);
+  if (wasPublished || doc.status === 'published' || prevSlug !== doc.slug) {
+    await revalidate(Array.from(new Set([`pathway:${prevSlug}`, `pathway:${doc.slug}`, 'pathways'])));
+  }
   return withResources(doc, false);
 }
 
-export async function archivePathway(id: string) {
+export async function archivePathway(id: string, permanent = false) {
   const doc = await getById(id);
-  doc.status = 'archived';
-  await doc.save();
-  await revalidate([`pathway:${doc.slug}`, 'pathways']);
+  const slug = doc.slug;
+  if (permanent) {
+    await doc.deleteOne();
+  } else {
+    doc.status = 'archived';
+    await doc.save();
+  }
+  await revalidate([`pathway:${slug}`, 'pathways']);
 }

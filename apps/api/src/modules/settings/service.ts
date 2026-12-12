@@ -44,11 +44,7 @@ export const settingsDefaults = {
   acknowledgement: brand.acknowledgement,
   social: { facebook: '', instagram: '', linkedin: '', youtube: '' },
   donationPresetsCents: [...brand.donationPresetsCents],
-  impactStats: [
-    { label: 'Family learning sessions', value: '120+', note: 'Workshops and webinars' },
-    { label: 'Practical resources', value: '40+', note: 'Guides families can use this week' },
-    { label: 'Community events', value: '24', note: 'Online and in person' },
-  ],
+  impactStats: [],
   seoTitle: 'Our Hope Foundation',
   seoDescription: brand.tagline,
 };

@@ -52,16 +52,25 @@ export async function createStory(input: StoryInput) {
 
 export async function updateStory(id: string, patch: Partial<StoryInput>) {
   const doc = await getById(id);
+  const prevSlug = doc.slug;
+  const wasPublished = doc.status === 'published';
   assign(doc, patch);
   if (doc.status === 'published' && !doc.publishedAt) doc.publishedAt = new Date();
   await doc.save();
-  if (doc.status === 'published') await revalidate([`story:${doc.slug}`, 'stories']);
+  if (wasPublished || doc.status === 'published' || prevSlug !== doc.slug) {
+    await revalidate(Array.from(new Set([`story:${prevSlug}`, `story:${doc.slug}`, 'stories'])));
+  }
   return present(doc);
 }
 
-export async function archiveStory(id: string) {
+export async function archiveStory(id: string, permanent = false) {
   const doc = await getById(id);
-  doc.status = 'archived';
-  await doc.save();
-  await revalidate([`story:${doc.slug}`, 'stories']);
+  const slug = doc.slug;
+  if (permanent) {
+    await doc.deleteOne();
+  } else {
+    doc.status = 'archived';
+    await doc.save();
+  }
+  await revalidate([`story:${slug}`, 'stories']);
 }

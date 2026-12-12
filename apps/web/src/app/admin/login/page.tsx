@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { brand } from '@ohf/shared';
 import { HopeLogo } from '@/components/brand/HopeLogo';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -51,16 +52,41 @@ function LoginForm() {
   }
 
   return (
-    <div className="login-card">
+    <div className="login-split">
+      <aside className="login-story">
+        <div className="login-orbs" aria-hidden="true">
+          <span className="login-orb login-orb-a" />
+          <span className="login-orb login-orb-b" />
+          <span className="login-orb login-orb-c" />
+        </div>
+        <div className="login-story-copy">
+          <HopeLogo variant="full" className="login-story-logo" />
+          <p className="eyebrow">Staff workspace</p>
+          <h1>{brand.legalName}</h1>
+          <p className="login-mission">{brand.missionLine}</p>
+          <p className="login-headline">{brand.heroHeadline}</p>
+          <p className="login-tagline">{brand.tagline}</p>
+          <ul className="login-points">
+            <li>Families learn together</li>
+            <li>Programs, resources and events</li>
+            <li>Across Australia</li>
+          </ul>
+          <p className="login-note">
+            This is not the public website. Staff manage pages, programs, team and menus from here.
+          </p>
+        </div>
+      </aside>
+      <section className="login-panel">
+        <div className="login-card">
       <div className="login-card-brand">
-        <HopeLogo variant="mark" className="login-mark" />
+        <HopeLogo variant="mark" className="login-mark" decorative />
         <div>
           <p className="eyebrow">Staff</p>
-          <h1>{forgot ? 'Reset password' : 'Sign in'}</h1>
+          <h2>{forgot ? 'Reset password' : 'Sign in to the staff workspace'}</h2>
         </div>
       </div>
       <p className="login-lede">
-        {forgot ? 'We will email a link that lasts one hour.' : 'Edit pages, programs, and resources for Our Hope Foundation.'}
+        {forgot ? 'We will email a link that lasts one hour.' : 'For Our Hope Foundation staff only.'}
       </p>
       <form onSubmit={onSubmit} className="stack-form">
         <Field
@@ -89,7 +115,7 @@ function LoginForm() {
             {error}
           </p>
         ) : null}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className="btn-glow" disabled={pending}>
           {pending ? 'Please wait…' : forgot ? 'Send link' : 'Sign in'}
         </Button>
       </form>
@@ -107,6 +133,8 @@ function LoginForm() {
         </button>
         <Link href="/">Public site</Link>
       </div>
+    </div>
+      </section>
     </div>
   );
 }

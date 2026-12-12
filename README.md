@@ -25,8 +25,11 @@ cp .env.example .env   # already present in this workspace
 pnpm install
 pnpm --filter @ohf/shared build
 pnpm seed
+pnpm align-brief       # optional: menus + homepage to design brief IA
 pnpm dev               # API :4000 + Web :3000
 ```
+
+Staff publishing map: see `docs/ADMIN-PUBLISHING-GUIDE.md`.
 
 - Public site: http://localhost:3000  
 - Admin: http://localhost:3000/admin/login  

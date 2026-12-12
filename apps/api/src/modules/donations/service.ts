@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import { env, hasStripe } from '../../config/env.js';
 import { stripe } from '../../config/stripe.js';
 import { ApiError } from '../../lib/ApiError.js';
+import { escapeHtml } from '../../lib/html.js';
 import { sydneyStamp, toCsv } from '../../lib/csv.js';
 import { listQuery, queryString } from '../../lib/listQuery.js';
 import { logger } from '../../lib/logger.js';
@@ -68,7 +69,7 @@ async function sendReceipt(donationId: string) {
       to: donation.donorEmail,
       subject: 'Thank you for your gift to Our Hope Foundation',
       text,
-      html: `<p><strong>${settings.legalName}</strong> ${abn}</p><p>${aud(donation.amountCents)} · ${donation.frequency === 'monthly' ? 'Monthly' : 'One-off'}</p><p>${when}</p><p>Reference ${donation.id}</p><p>${tax}</p>${portalUrl ? `<p><a href="${portalUrl}">Manage your gift</a></p>` : ''}`,
+      html: `<p><strong>${escapeHtml(settings.legalName)}</strong> ${escapeHtml(abn)}</p><p>${escapeHtml(aud(donation.amountCents))} · ${donation.frequency === 'monthly' ? 'Monthly' : 'One-off'}</p><p>${escapeHtml(when)}</p><p>Reference ${escapeHtml(donation.id)}</p><p>${escapeHtml(tax)}</p>${portalUrl ? `<p><a href="${escapeHtml(portalUrl)}">Manage your gift</a></p>` : ''}`,
     });
     donation.receiptSentAt = new Date();
     await donation.save();
@@ -140,7 +141,7 @@ export async function createCheckout(
 export async function getCheckoutSession(sessionId: string) {
   const donation = await Donation.findOne({ stripeCheckoutSessionId: sessionId });
   if (!donation) throw ApiError.notFound('Session not found');
-  if (sessionId.startsWith('mock_') && donation.status === 'pending') {
+  if (!hasStripe && sessionId.startsWith('mock_') && donation.status === 'pending') {
     donation.status = 'succeeded';
     await donation.save();
     await sendReceipt(String(donation._id));

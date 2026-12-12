@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { eventUpsertSchema, registrationStatuses } from '@ohf/shared';
 import { ApiError } from '../../lib/ApiError.js';
+import { escapeHtml } from '../../lib/html.js';
 import { sydneyStamp, toCsv } from '../../lib/csv.js';
 import { listQuery, queryString } from '../../lib/listQuery.js';
 import { sendMail } from '../../lib/mail.js';
@@ -21,7 +22,7 @@ function assign(doc: { set: (key: string, value: unknown) => void }, patch: Reco
 }
 
 function assertDates(startAt?: Date, endAt?: Date) {
-  if (startAt && endAt && endAt < startAt) throw ApiError.validation('Event end must be after the start');
+  if (startAt && endAt && endAt <= startAt) throw ApiError.validation('Event end time must be after the start time');
 }
 
 export function toPublicEvent(doc: unknown) {
@@ -86,18 +87,28 @@ export async function createEvent(input: EventInput) {
 
 export async function updateEvent(id: string, patch: Partial<EventInput>) {
   const doc = await getById(id);
+  const prevSlug = doc.slug;
+  const wasPublished = doc.status === 'published';
   assign(doc, patch);
   assertDates(doc.startAt, doc.endAt);
   await doc.save();
-  if (doc.status === 'published') await revalidate([`event:${doc.slug}`, 'events']);
+  if (wasPublished || doc.status === 'published' || prevSlug !== doc.slug) {
+    await revalidate(Array.from(new Set([`event:${prevSlug}`, `event:${doc.slug}`, 'events'])));
+  }
   return present(doc);
 }
 
-export async function archiveEvent(id: string) {
+export async function archiveEvent(id: string, permanent = false) {
   const doc = await getById(id);
-  doc.status = 'archived';
-  await doc.save();
-  await revalidate([`event:${doc.slug}`, 'events']);
+  const slug = doc.slug;
+  if (permanent) {
+    await Registration.deleteMany({ eventId: doc._id });
+    await doc.deleteOne();
+  } else {
+    doc.status = 'archived';
+    await doc.save();
+  }
+  await revalidate([`event:${slug}`, 'events']);
 }
 
 export async function registerForEvent(
@@ -137,7 +148,7 @@ export async function registerForEvent(
       to: registration.email,
       subject: `${status === 'waitlist' ? 'Waitlist' : 'You are registered'}: ${event.title}`,
       text: `${place}\n${event.title}\n${link ? `Join link: ${link}\n` : ''}`,
-      html: `<p>${place}</p><p><strong>${event.title}</strong></p>${link ? `<p><a href="${link}">Join the session</a></p>` : ''}`,
+      html: `<p>${escapeHtml(place)}</p><p><strong>${escapeHtml(event.title)}</strong></p>${link ? `<p><a href="${escapeHtml(link)}">Join the session</a></p>` : ''}`,
     });
     if (input.marketingOptIn) {
       await requestSubscription(registration.email, { skipCaptcha: true });

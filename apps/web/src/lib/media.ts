@@ -1,7 +1,5 @@
 /** Local mockup-derived imagery under /public/media + CMS cover helpers */
 
-const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/api\/v1\/?$/, '');
-
 export const siteMedia = {
   hero: '/media/hero-family.jpg',
   heroAlt: '/media/hero-family-alt.jpg',
@@ -33,10 +31,14 @@ const programBySlug: Record<string, string> = {
   'ndis-navigation': siteMedia.programs[5],
 };
 
-/** Public CMS media stream URL when a coverId is set in admin. */
+/** Public CMS media stream URL routed through same-origin Next proxy. */
 export function cmsMediaUrl(coverId?: string | null) {
   if (!coverId) return null;
-  return `${API_ORIGIN}/api/v1/media/local/${coverId}`;
+  return `/api/v1/media/local/${coverId}`;
+}
+
+export function isCmsMediaUrl(src?: string | null) {
+  return Boolean(src && src.startsWith('/api/v1/media/'));
 }
 
 export function withCover(coverId: string | null | undefined, fallback: string) {
@@ -47,14 +49,14 @@ export function programImage(slug: string, index = 0, coverId?: string | null) {
   return withCover(coverId, programBySlug[slug] || siteMedia.programs[index % siteMedia.programs.length]);
 }
 
-export function eventImage(slug: string, index = 0, coverId?: string | null) {
-  return withCover(coverId, siteMedia.events[Math.abs(index) % siteMedia.events.length]);
+export function eventImage(_slug: string, index = 0, coverId?: string | null) {
+  return withCover(coverId, siteMedia.events[index % siteMedia.events.length]);
 }
 
-export function resourceImage(slug: string, index = 0, coverId?: string | null) {
-  return withCover(coverId, siteMedia.resources[Math.abs(index) % siteMedia.resources.length]);
+export function resourceImage(_slug: string, index = 0, coverId?: string | null) {
+  return withCover(coverId, siteMedia.resources[index % siteMedia.resources.length]);
 }
 
 export function storyImage(index = 0, coverId?: string | null) {
-  return withCover(coverId, siteMedia.stories[Math.abs(index) % siteMedia.stories.length]);
+  return withCover(coverId, siteMedia.stories[index % siteMedia.stories.length]);
 }

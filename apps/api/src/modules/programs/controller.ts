@@ -3,6 +3,7 @@ import { param } from '../../lib/params.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { paginationMeta, sendSuccess } from '../../lib/apiResponse.js';
 import { writeAudit } from '../../lib/audit.js';
+import { ApiError } from '../../lib/ApiError.js';
 import { archiveProgram, createProgram, getProgram, getPublishedProgram, listPrograms, updateProgram } from './service.js';
 
 export const listPublic = asyncHandler(async (req: Request, res: Response) => {
@@ -36,7 +37,11 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const archive = asyncHandler(async (req: Request, res: Response) => {
-  await archiveProgram(param(req.params.id));
-  await writeAudit(req, 'program.archive', 'program', param(req.params.id));
+  const permanent = req.query.permanent === 'true';
+  if (permanent && req.user?.role !== 'owner' && req.user?.role !== 'admin') {
+    throw ApiError.forbidden('Only an owner or admin can permanently delete records');
+  }
+  await archiveProgram(param(req.params.id), permanent);
+  await writeAudit(req, permanent ? 'program.delete' : 'program.archive', 'program', param(req.params.id));
   sendSuccess(res, { ok: true });
 });

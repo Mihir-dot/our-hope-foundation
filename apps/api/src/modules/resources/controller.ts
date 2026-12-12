@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { param } from '../../lib/params.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { paginationMeta, sendSuccess } from '../../lib/apiResponse.js';
+import { ApiError } from '../../lib/ApiError.js';
 import { writeAudit } from '../../lib/audit.js';
 import { archiveResource, createResource, downloadResource, getPublishedResource, getResource, listResources, streamResourceFile, updateResource } from './service.js';
 
@@ -44,7 +45,11 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const archive = asyncHandler(async (req: Request, res: Response) => {
-  await archiveResource(param(req.params.id));
-  await writeAudit(req, 'resource.archive', 'resource', param(req.params.id));
+  const permanent = req.query.permanent === 'true';
+  if (permanent && req.user?.role !== 'owner' && req.user?.role !== 'admin') {
+    throw ApiError.forbidden('Only an owner or admin can permanently delete records');
+  }
+  await archiveResource(param(req.params.id), permanent);
+  await writeAudit(req, permanent ? 'resource.delete' : 'resource.archive', 'resource', param(req.params.id));
   sendSuccess(res, { ok: true });
 });

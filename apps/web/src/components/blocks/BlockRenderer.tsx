@@ -6,13 +6,14 @@ import { JourneyPath, Whisper } from '@/components/motion/JourneyPath';
 import { Stagger, StaggerItem } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { WaveDivider } from '@/components/motion/WaveDivider';
+import { SubscribeForm } from '@/components/forms/SubscribeForm';
 import { EventCard, ProgramCard, ResourceCard, StoryCard } from '@/components/site/Cards';
 import { HeroSection } from '@/components/site/HeroSection';
 import { Button } from '@/components/ui/Button';
-import { getSettings, listEvents, listPrograms, listResources, listStories } from '@/lib/content';
+import { getSettings, listEvents, listPrograms, listResources, listStories, listTeam } from '@/lib/content';
 import { sanitizeHtml } from '@/lib/format';
-import { siteMedia } from '@/lib/media';
-import type { ContentBlock, EventItem, Program, Resource, SiteSettings, Story } from '@/lib/types';
+import { cmsMediaUrl, siteMedia } from '@/lib/media';
+import type { ContentBlock, EventItem, Program, Resource, SiteSettings, Story, TeamMember } from '@/lib/types';
 
 function JourneyIcon({ name }: { name: string }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -102,8 +103,10 @@ async function renderBlock(block: ContentBlock, settings: SiteSettings | null, c
 
   switch (block.type) {
     case 'hero': {
-      const primary = cta(data.primaryCta) ?? { label: 'Explore programs', href: '/programs' };
-      const secondary = cta(data.secondaryCta) ?? { label: 'Join a webinar', href: '/events' };
+      const primary = cta(data.primaryCta) ?? { label: 'Explore Our Work', href: '/explore' };
+      const secondary = cta(data.secondaryCta) ?? { label: 'Donate Now', href: '/donate' };
+      const imageId = text(data, 'imageId');
+      const heroImage = cmsMediaUrl(imageId) || text(data, 'image', siteMedia.hero);
       return (
         <HeroSection
           eyebrow={text(data, 'eyebrow', brand.missionLine)}
@@ -115,7 +118,7 @@ async function renderBlock(block: ContentBlock, settings: SiteSettings | null, c
           )}
           primary={primary}
           secondary={secondary}
-          image={text(data, 'image', siteMedia.hero)}
+          image={heroImage}
           imageAlt={text(data, 'imageAlt', 'Family learning together at home')}
         />
       );
@@ -208,102 +211,98 @@ async function renderBlock(block: ContentBlock, settings: SiteSettings | null, c
     case 'moduleGrid': {
       const modules = records(data.items) ?? records(data.modules) ?? [];
       return (
-        <section className="section module-section">
-          <div className="container">
-            <Heading
-              eyebrow={text(data, 'eyebrow', 'What we offer')}
-              title={text(data, 'title', 'Support for every stage of family life')}
-              text={text(
-                data,
-                'text',
-                'Explore programs, learning pathways, resources and ways to get involved — hover a module to see related links.',
-              )}
-            />
-            <Stagger className="module-grid">
-              {modules.map((mod, index) => {
-                const href = text(mod, 'href', '#');
-                const links = records(mod.links) ?? [];
-                const icon = text(mod, 'icon', 'compass');
-                return (
-                  <StaggerItem key={text(mod, 'title') || index}>
-                    <article className="module-card" tabIndex={0}>
-                      <Link href={href} className="module-card-top">
-                        <div className="module-icon">
-                          <JourneyIcon name={icon} />
-                        </div>
-                        <h3>{text(mod, 'title')}</h3>
-                        <p className="module-summary">{text(mod, 'summary') || text(mod, 'text')}</p>
-                        <span className="module-card-cta">Learn more →</span>
-                      </Link>
-                      {links.length ? (
-                        <div className="module-links" aria-label={`${text(mod, 'title')} links`}>
-                          {links.map((link, linkIndex) => (
-                            <Link key={linkIndex} href={text(link, 'href', href)}>
-                              {text(link, 'label')}
-                            </Link>
-                          ))}
-                        </div>
-                      ) : null}
-                    </article>
-                  </StaggerItem>
-                );
-              })}
-            </Stagger>
-          </div>
-        </section>
+        <>
+          <section className="section module-section">
+            <div className="container">
+              <Heading
+                eyebrow={text(data, 'eyebrow', 'What we offer')}
+                title={text(data, 'title', 'Support for every stage of family life')}
+                text={text(
+                  data,
+                  'text',
+                  'Explore programs, learning pathways, resources and ways to get involved — hover a module to see related links.',
+                )}
+              />
+              <Stagger className="module-grid">
+                {modules.map((mod, index) => {
+                  const href = text(mod, 'href', '#');
+                  const links = records(mod.links) ?? [];
+                  const icon = text(mod, 'icon', 'compass');
+                  return (
+                    <StaggerItem key={text(mod, 'title') || index}>
+                      <article className="module-card" tabIndex={0}>
+                        <Link href={href} className="module-card-top">
+                          <div className="module-icon">
+                            <JourneyIcon name={icon} />
+                          </div>
+                          <h3>{text(mod, 'title')}</h3>
+                          <p className="module-summary">{text(mod, 'summary') || text(mod, 'text')}</p>
+                          <span className="module-card-cta">Learn more →</span>
+                        </Link>
+                        {links.length ? (
+                          <div className="module-links" aria-label={`${text(mod, 'title')} links`}>
+                            {links.map((link, linkIndex) => (
+                              <Link key={linkIndex} href={text(link, 'href', href)}>
+                                {text(link, 'label')}
+                              </Link>
+                            ))}
+                          </div>
+                        ) : null}
+                      </article>
+                    </StaggerItem>
+                  );
+                })}
+              </Stagger>
+            </div>
+          </section>
+          <WaveDivider />
+        </>
       );
     }
     case 'statRow': {
       const inline = records(data.stats) ?? records(data.items);
-      const stats = inline ?? settings?.impactStats ?? [
-        { label: 'Families supported', value: '3,200+', note: 'Across Australia' },
-        { label: 'Webinars delivered', value: '120+', note: 'Practical family learning' },
-        { label: 'Families feeling more confident', value: '98%', note: 'After joining a program' },
-      ];
+      const stats = inline ?? settings?.impactStats ?? [];
+      if (!stats.length) return null;
       return (
-        <section className="section">
-          <div className="container">
-            <Heading title={text(data, 'title', 'Our impact')} text={text(data, 'text')} />
-            <Stagger className="stat-row">
-              {stats.map((stat, index) => (
-                <StaggerItem key={String(stat.label)}>
-                  <article className="stat">
-                    <div className="impact-icon" style={{ marginBottom: '0.75rem' }}>
-                      <ImpactIcon index={index} />
-                    </div>
-                    <strong>
-                      <CountUp value={String(stat.value)} />
-                    </strong>
-                    <h3>{String(stat.label)}</h3>
-                    {stat.note ? <p className="meta">{String(stat.note)}</p> : null}
-                  </article>
-                </StaggerItem>
-              ))}
-            </Stagger>
-            <p className="impact-whisper">Every number is a family.</p>
-          </div>
-        </section>
+        <>
+          <section className="section">
+            <div className="container">
+              <Heading title={text(data, 'title', 'Our impact')} text={text(data, 'text')} />
+              <Stagger className="stat-row">
+                {stats.map((stat, index) => (
+                  <StaggerItem key={String(stat.label)}>
+                    <article className="stat">
+                      <div className="impact-icon" style={{ marginBottom: '0.75rem' }}>
+                        <ImpactIcon index={index} />
+                      </div>
+                      <strong>
+                        <CountUp value={String(stat.value)} />
+                      </strong>
+                      <h3>{String(stat.label)}</h3>
+                      {stat.note ? <p className="meta">{String(stat.note)}</p> : null}
+                    </article>
+                  </StaggerItem>
+                ))}
+              </Stagger>
+              <p className="impact-whisper">Every number is a family.</p>
+            </div>
+          </section>
+          <WaveDivider />
+        </>
       );
     }
     case 'eventList': {
       const provided = records(data.items) as EventItem[] | null;
       const items = provided ?? (await listEvents({ limit: limitOf(data), when: 'upcoming' })).items;
-      const withImpact = data.withImpact === true;
-      const stats = settings?.impactStats?.length
-        ? settings.impactStats
-        : [
-            { label: 'Families supported', value: '3,200+', note: 'Across Australia' },
-            { label: 'Webinars delivered', value: '120+', note: 'Practical family learning' },
-            { label: 'Families feeling more confident', value: '98%', note: 'After joining a program' },
-            { label: 'Reach', value: 'All across Australia', note: 'Regional, rural and metro' },
-          ];
+      const stats = settings?.impactStats ?? [];
+      const withImpact = data.withImpact === true && stats.length > 0;
 
       const eventsBlock = (
         <>
           <div className="section-head">
-            <Heading title={text(data, 'title', 'Upcoming webinars')} />
+            <Heading title={text(data, 'title', 'Upcoming Events')} />
             <Link href="/events" className="view-all">
-              View all events →
+              View All Events →
             </Link>
           </div>
           {items.length ? (
@@ -364,22 +363,29 @@ async function renderBlock(block: ContentBlock, settings: SiteSettings | null, c
     }
     case 'programList': {
       const provided = records(data.items) as Program[] | null;
-      const items = provided ?? (await listPrograms({ limit: limitOf(data), featured: data.featured === true ? 'true' : undefined })).items;
+      let items = provided ?? (await listPrograms({ limit: limitOf(data), featured: data.featured === true ? 'true' : undefined })).items;
+      if (!provided && data.featured === true && items.length === 0) {
+        items = (await listPrograms({ limit: limitOf(data) })).items;
+      }
       return (
         <>
           <section className="section">
             <div className="container">
               <div className="admin-top">
-                <Heading title={text(data, 'title', 'Programs')} text={text(data, 'text')} />
-                <Button href="/programs" variant="secondary">All programs</Button>
+                <Heading title={text(data, 'title', 'Our Programs')} text={text(data, 'text')} />
+                <Button href="/programs" variant="secondary">View All Programs</Button>
               </div>
-              <Stagger className="grid-cards">
-                {items.map((item, index) => (
-                  <StaggerItem key={item.slug}>
-                    <ProgramCard program={item} index={index} />
-                  </StaggerItem>
-                ))}
-              </Stagger>
+              {items.length ? (
+                <Stagger className="grid-cards">
+                  {items.map((item, index) => (
+                    <StaggerItem key={item.slug}>
+                      <ProgramCard program={item} index={index} />
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              ) : (
+                <p className="meta">Published programs will appear here once approved and published by the Foundation.</p>
+              )}
             </div>
           </section>
           <WaveDivider />
@@ -411,21 +417,24 @@ async function renderBlock(block: ContentBlock, settings: SiteSettings | null, c
       const provided = records(data.items) as Story[] | null;
       const items = provided ?? (await listStories({ limit: limitOf(data) })).items;
       return (
-        <section className="section">
-          <div className="container">
-            <div className="admin-top">
-              <Heading title={text(data, 'title', 'Stories from families')} />
-              <Button href="/stories" variant="secondary">All stories</Button>
+        <>
+          <section className="section">
+            <div className="container">
+              <div className="admin-top">
+                <Heading title={text(data, 'title', 'Stories from families')} />
+                <Button href="/stories" variant="secondary">All stories</Button>
+              </div>
+              <Stagger className="grid-cards">
+                {items.map((item, index) => (
+                  <StaggerItem key={item.slug}>
+                    <StoryCard story={item} index={index} />
+                  </StaggerItem>
+                ))}
+              </Stagger>
             </div>
-            <Stagger className="grid-cards">
-              {items.map((item, index) => (
-                <StaggerItem key={item.slug}>
-                  <StoryCard story={item} index={index} />
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
-        </section>
+          </section>
+          <WaveDivider />
+        </>
       );
     }
     case 'ctaBand': {
@@ -440,9 +449,27 @@ async function renderBlock(block: ContentBlock, settings: SiteSettings | null, c
               </div>
               <TextReveal as="h2">{text(data, 'title', 'Give families more good days')}</TextReveal>
               <p>{text(data, 'text', 'Gifts fund workshops, resources, and community events.')}</p>
-              <Button href={action.href} variant={action.href.includes('donate') ? 'donate' : 'secondary'}>
+              <Button
+                href={action.href}
+                variant={action.href.includes('donate') ? 'donate' : 'secondary'}
+                className="btn-glow"
+              >
                 {action.label}
               </Button>
+              <div className="cta-band-wave" aria-hidden>
+                <svg viewBox="0 0 1200 48" preserveAspectRatio="none" className="wave-divider-svg">
+                  <path
+                    className="wave-path wave-path-a"
+                    d="M0 28 C150 8 300 48 450 28 C600 8 750 48 900 28 C1050 8 1125 20 1200 28 L1200 48 L0 48 Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    className="wave-path wave-path-b"
+                    d="M0 32 C180 48 320 12 480 32 C640 52 780 16 960 32 C1080 42 1140 28 1200 34 L1200 48 L0 48 Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
         </section>
@@ -525,6 +552,184 @@ async function renderBlock(block: ContentBlock, settings: SiteSettings | null, c
         </section>
       );
     }
+    case 'missionVision': {
+      const mission = text(data, 'mission', 'Placeholder mission — the Foundation will approve the final wording.');
+      const vision = text(data, 'vision', 'Placeholder vision — the Foundation will approve the final wording.');
+      return (
+        <section className="section section-soft">
+          <div className="container">
+            <Heading title={text(data, 'title', 'Our Mission & Vision')} text={text(data, 'text')} />
+            <div className="mission-vision-grid">
+              <article className="card mission-card mission-card-mission">
+                <div className="value-icon" aria-hidden>
+                  <JourneyIcon name="compass" />
+                </div>
+                <p className="eyebrow">Mission</p>
+                <h3>{text(data, 'missionTitle', 'Our mission')}</h3>
+                <p>{mission}</p>
+              </article>
+              <article className="card mission-card mission-card-vision">
+                <div className="value-icon" aria-hidden>
+                  <JourneyIcon name="heart" />
+                </div>
+                <p className="eyebrow">Vision</p>
+                <h3>{text(data, 'visionTitle', 'Our vision')}</h3>
+                <p>{vision}</p>
+              </article>
+            </div>
+          </div>
+        </section>
+      );
+    }
+    case 'valuesRow': {
+      const items = records(data.items) ?? [
+        { title: 'Respect', text: 'We speak plainly and listen to families.', icon: 'heart' },
+        { title: 'Clarity', text: 'We explain learning without jargon.', icon: 'signpost' },
+        { title: 'Community', text: 'We connect people so no family learns alone.', icon: 'school' },
+      ];
+      return (
+        <section className="section">
+          <div className="container">
+            <Heading title={text(data, 'title', 'Our Values')} text={text(data, 'text')} />
+            <Stagger className="grid-cards values-grid">
+              {items.map((item, index) => (
+                <StaggerItem key={index}>
+                  <article className="card value-card">
+                    <div className="value-icon" aria-hidden>
+                      <JourneyIcon name={text(item, 'icon', index === 0 ? 'heart' : index === 1 ? 'signpost' : 'school')} />
+                    </div>
+                    <h3>{text(item, 'title')}</h3>
+                    <p>{text(item, 'text')}</p>
+                  </article>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </section>
+      );
+    }
+    case 'teamList': {
+      const provided = records(data.items) as TeamMember[] | null;
+      const items = provided ?? (await listTeam({ limit: limitOf(data, 12) })).items;
+      return (
+        <section className="section section-soft">
+          <div className="container">
+            <Heading title={text(data, 'title', 'Our Team')} text={text(data, 'text')} />
+            {items.length ? (
+              <Stagger className="grid-cards team-grid">
+                {items.map((member, index) => {
+                  const photo = cmsMediaUrl(member.photoId);
+                  const initials = member.name
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((part) => part[0]?.toUpperCase() || '')
+                    .join('');
+                  return (
+                    <StaggerItem key={member.slug || member.name}>
+                      <article className="card team-card">
+                        <div className="team-photo" aria-hidden={!photo}>
+                          {photo ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={photo} alt="" />
+                          ) : (
+                            <span className={`team-avatar tone-${index % 3}`}>{initials || 'OH'}</span>
+                          )}
+                        </div>
+                        <p className="eyebrow">{member.position || 'Team'}</p>
+                        <h3>
+                          {member.slug ? (
+                            <Link href={`/team/${member.slug}`}>{member.name}</Link>
+                          ) : (
+                            member.name
+                          )}
+                        </h3>
+                        {member.bio ? (
+                          <p>{member.bio.slice(0, 160)}{member.bio.length > 160 ? '…' : ''}</p>
+                        ) : (
+                          <p className="meta">Biography will appear when the Foundation supplies an approved profile.</p>
+                        )}
+                        {member.slug ? (
+                          <Link href={`/team/${member.slug}`} className="view-all">
+                            View profile →
+                          </Link>
+                        ) : null}
+                      </article>
+                    </StaggerItem>
+                  );
+                })}
+              </Stagger>
+            ) : (
+              <p className="meta">Team profiles will appear here once the Foundation publishes approved names and photographs.</p>
+            )}
+          </div>
+        </section>
+      );
+    }
+    case 'exploreLearn': {
+      const items = records(data.items) ?? [
+        { title: 'Learning pathways', text: 'Reading paths for the stage your family is in.', href: '/learn', icon: 'school' },
+        { title: 'Resources', text: 'Tip sheets, articles and recordings you can use this week.', href: '/resources', icon: 'signpost' },
+        { title: 'Stories', text: 'Honest family moments that help others feel less alone.', href: '/stories', icon: 'heart' },
+      ];
+      return (
+        <section className="section">
+          <div className="container">
+            <Heading title={text(data, 'title', 'Explore & Learn')} text={text(data, 'text')} />
+            <Stagger className="grid-cards">
+              {items.map((item, index) => {
+                const href = text(item, 'href', '/explore');
+                return (
+                  <StaggerItem key={index}>
+                    <article className="card explore-card">
+                      <div className="value-icon" aria-hidden>
+                        <JourneyIcon name={text(item, 'icon', index === 0 ? 'school' : index === 1 ? 'signpost' : 'heart')} />
+                      </div>
+                      <h3>{text(item, 'title')}</h3>
+                      <p>{text(item, 'text')}</p>
+                      <Link href={href} className="view-all">
+                        Explore →
+                      </Link>
+                    </article>
+                  </StaggerItem>
+                );
+              })}
+            </Stagger>
+            <div style={{ marginTop: '1.25rem' }}>
+              <Button href="/explore" variant="secondary">Explore & Learn hub</Button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+    case 'newsletterContact': {
+      const email = text(data, 'email', settings?.email || brand.email);
+      const phone = text(data, 'phone', settings?.phone || '');
+      return (
+        <section className="section">
+          <div className="container newsletter-contact">
+            <div className="newsletter-panel card">
+              <p className="eyebrow">Newsletter</p>
+              <h2>{text(data, 'title', 'Letters for families')}</h2>
+              <p>{text(data, 'text', 'Occasional notes about workshops, resources and events. No noise.')}</p>
+              <SubscribeForm />
+            </div>
+            <aside className="contact-panel card">
+              <p className="eyebrow">Contact</p>
+              <h2>{text(data, 'contactTitle', 'Talk with us')}</h2>
+              <p>{text(data, 'contactText', 'Program questions, partnerships and media requests are welcome.')}</p>
+              <p className="contact-line">
+                <a href={`mailto:${email}`}>{email}</a>
+              </p>
+              {phone ? <p className="contact-line">{phone}</p> : null}
+              <div className="cluster" style={{ marginTop: '1rem' }}>
+                <Button href="/contact">Enquiry form</Button>
+                <Button href="/get-involved" variant="secondary">Get Involved</Button>
+              </div>
+            </aside>
+          </div>
+        </section>
+      );
+    }
     default:
       return null;
   }
@@ -539,13 +744,21 @@ export async function BlockRenderer({
   animate?: boolean;
   compact?: boolean;
 }) {
-  const needsSettings = blocks.some((block) => block.type === 'statRow' || block.type === 'trustRow' || block.type === 'hero');
+  const needsSettings = blocks.some(
+    (block) => block.type === 'statRow' || block.type === 'trustRow' || block.type === 'hero' || block.type === 'newsletterContact',
+  );
   const settings = needsSettings ? await getSettings() : null;
   const nodes = await Promise.all(
     blocks.map(async (block) => {
       const content = await renderBlock(block, settings, compact);
       if (!content) return null;
-      return animate ? <FadeIn key={block.id}>{content}</FadeIn> : <div key={block.id}>{content}</div>;
+      return animate ? (
+        <div key={block.id} id={block.id}>
+          <FadeIn>{content}</FadeIn>
+        </div>
+      ) : (
+        <div key={block.id} id={block.id}>{content}</div>
+      );
     }),
   );
   return compact ? <div className="page-blocks">{nodes}</div> : <>{nodes}</>;

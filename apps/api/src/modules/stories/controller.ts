@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { param } from '../../lib/params.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { paginationMeta, sendSuccess } from '../../lib/apiResponse.js';
+import { ApiError } from '../../lib/ApiError.js';
 import { writeAudit } from '../../lib/audit.js';
 import { archiveStory, createStory, getPublishedStory, getStory, listStories, updateStory } from './service.js';
 
@@ -36,7 +37,11 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const archive = asyncHandler(async (req: Request, res: Response) => {
-  await archiveStory(param(req.params.id));
-  await writeAudit(req, 'story.archive', 'story', param(req.params.id));
+  const permanent = req.query.permanent === 'true';
+  if (permanent && req.user?.role !== 'owner' && req.user?.role !== 'admin') {
+    throw ApiError.forbidden('Only an owner or admin can permanently delete records');
+  }
+  await archiveStory(param(req.params.id), permanent);
+  await writeAudit(req, permanent ? 'story.delete' : 'story.archive', 'story', param(req.params.id));
   sendSuccess(res, { ok: true });
 });

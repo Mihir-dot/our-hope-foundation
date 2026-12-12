@@ -9,7 +9,7 @@ import { asyncHandler } from '../../lib/asyncHandler.js';
 import { paginationMeta, sendSuccess } from '../../lib/apiResponse.js';
 import { ApiError } from '../../lib/ApiError.js';
 import { writeAudit } from '../../lib/audit.js';
-import { completeMedia, deleteMedia, getMedia, listMedia, mediaRoot, presignMedia, resolveMediaPath, saveLocalOrUpload } from './service.js';
+import { completeMedia, deleteMedia, getMedia, listMedia, mediaRoot, presignMedia, resolveMediaPath, safeFilename, saveLocalOrUpload } from './service.js';
 
 const incoming = path.join(mediaRoot(), 'incoming');
 
@@ -76,6 +76,8 @@ export const streamLocal = asyncHandler(async (req: Request, res: Response) => {
   const media = await getMedia(param(req.params.id));
   if (media.storage !== 'local') throw ApiError.notFound('File not found');
   res.setHeader('Content-Type', media.mime);
-  res.setHeader('Content-Disposition', `inline; filename="${media.originalName || 'file'}"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.setHeader('Content-Disposition', `inline; filename="${safeFilename(media.originalName)}"`);
   res.sendFile(resolveMediaPath(media.key));
 });

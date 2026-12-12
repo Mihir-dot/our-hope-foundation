@@ -86,3 +86,9 @@ export async function subscribersCsv(query: Record<string, unknown>) {
     ...rows.map((row) => [row.email, row.status, sydneyStamp(row.confirmedAt), sydneyStamp(row.createdAt)]),
   ]);
 }
+
+export async function deleteSubscriber(id: string) {
+  const doc = await Subscriber.findById(id);
+  if (!doc) throw ApiError.notFound('Subscriber not found');
+  await doc.deleteOne();
+}

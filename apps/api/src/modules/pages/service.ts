@@ -50,9 +50,13 @@ export async function createPage(input: PageInput) {
 export async function updatePage(id: string, patch: Partial<PageInput>) {
   const doc = await getPage(id);
   const previous = doc.slug;
+  const wasPublished = doc.status === 'published';
+  if (previous === 'home' && patch.slug && patch.slug !== 'home') {
+    throw ApiError.badRequest('The homepage web address must stay "home".');
+  }
   assign(doc, patch);
   await doc.save();
-  if (doc.status === 'published' || previous !== doc.slug) {
+  if (wasPublished || doc.status === 'published' || previous !== doc.slug) {
     await touch(previous);
     if (previous !== doc.slug) await touch(doc.slug);
   }
@@ -69,6 +73,9 @@ export async function publishPage(id: string) {
 
 export async function deletePage(id: string) {
   const doc = await getPage(id);
+  if (doc.slug === 'home') {
+    throw ApiError.badRequest('The homepage cannot be deleted. You can edit its sections instead.');
+  }
   await doc.deleteOne();
   await touch(doc.slug);
 }

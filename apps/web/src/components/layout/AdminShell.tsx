@@ -17,6 +17,7 @@ type NavIcon =
   | 'resources'
   | 'stories'
   | 'speakers'
+  | 'team'
   | 'media'
   | 'donations'
   | 'enquiries'
@@ -25,23 +26,24 @@ type NavIcon =
   | 'settings'
   | 'audit';
 
-const NAV: { href: string; label: string; icon: NavIcon; roles: SessionUser['role'][] }[] = [
-  { href: '/admin', label: 'Dashboard', icon: 'dashboard', roles: ['owner', 'admin', 'editor', 'finance'] },
-  { href: '/admin/pages', label: 'Pages', icon: 'pages', roles: ['owner', 'admin', 'editor'] },
+const NAV: { href: string; label: string; icon: NavIcon; roles: SessionUser['role'][]; group?: string }[] = [
+  { href: '/admin', label: 'Dashboard', icon: 'dashboard', roles: ['owner', 'admin', 'editor', 'finance'], group: 'Start' },
+  { href: '/admin/pages', label: 'Pages', icon: 'pages', roles: ['owner', 'admin', 'editor'], group: 'Site' },
   { href: '/admin/menus', label: 'Menus', icon: 'menus', roles: ['owner', 'admin', 'editor'] },
-  { href: '/admin/programs', label: 'Programs', icon: 'programs', roles: ['owner', 'admin', 'editor'] },
+  { href: '/admin/media', label: 'Media', icon: 'media', roles: ['owner', 'admin', 'editor'] },
+  { href: '/admin/programs', label: 'Programs', icon: 'programs', roles: ['owner', 'admin', 'editor'], group: 'Content' },
   { href: '/admin/pathways', label: 'Pathways', icon: 'pathways', roles: ['owner', 'admin', 'editor'] },
   { href: '/admin/events', label: 'Events', icon: 'events', roles: ['owner', 'admin', 'editor'] },
   { href: '/admin/resources', label: 'Resources', icon: 'resources', roles: ['owner', 'admin', 'editor'] },
   { href: '/admin/stories', label: 'Stories', icon: 'stories', roles: ['owner', 'admin', 'editor'] },
   { href: '/admin/speakers', label: 'Speakers', icon: 'speakers', roles: ['owner', 'admin', 'editor'] },
-  { href: '/admin/media', label: 'Media', icon: 'media', roles: ['owner', 'admin', 'editor'] },
-  { href: '/admin/donations', label: 'Donations', icon: 'donations', roles: ['owner', 'admin', 'finance'] },
+  { href: '/admin/team', label: 'Team', icon: 'team', roles: ['owner', 'admin', 'editor'] },
+  { href: '/admin/donations', label: 'Donations', icon: 'donations', roles: ['owner', 'admin', 'finance'], group: 'Inbox' },
   { href: '/admin/enquiries', label: 'Enquiries', icon: 'enquiries', roles: ['owner', 'admin'] },
   { href: '/admin/subscribers', label: 'Subscribers', icon: 'subscribers', roles: ['owner', 'admin'] },
-  { href: '/admin/users', label: 'Users', icon: 'users', roles: ['owner'] },
+  { href: '/admin/users', label: 'Users', icon: 'users', roles: ['owner'], group: 'Admin' },
   { href: '/admin/settings', label: 'Settings', icon: 'settings', roles: ['owner'] },
-  { href: '/admin/audit', label: 'Audit', icon: 'audit', roles: ['owner', 'admin'] },
+  { href: '/admin/audit', label: 'Audit', icon: 'audit', roles: ['owner', 'admin'], group: 'Admin' },
 ];
 
 function NavGlyph({ name }: { name: NavIcon }) {
@@ -124,6 +126,15 @@ function NavGlyph({ name }: { name: NavIcon }) {
           <path d="M8 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
           <path d="M3.8 19a4.2 4.2 0 0 1 8.4 0" />
           <path d="M15.5 9.5v5M18.5 8v8M21 10.2v3.6" />
+        </svg>
+      );
+    case 'team':
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="8.5" r="2.6" />
+          <circle cx="16" cy="9" r="2.2" />
+          <path d="M3.8 18.5a5.2 5.2 0 0 1 10.4 0" />
+          <path d="M14 18.5a4.2 4.2 0 0 1 6.5-.4" />
         </svg>
       );
     case 'media':
@@ -226,28 +237,31 @@ export function AdminShell({
 
   const nav = (
     <nav className="admin-nav" aria-label="Admin" id={navId}>
-      {links.map((item) => {
+      {links.map((item, index) => {
         const active =
           item.href === '/admin'
             ? pathname === '/admin'
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const showGroup = Boolean(item.group) && (index === 0 || links[index - 1]?.group !== item.group);
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="admin-nav-link"
-            aria-current={active ? 'page' : undefined}
-            title={item.label}
-            prefetch
-            onMouseEnter={() => router.prefetch(item.href)}
-            onFocus={() => router.prefetch(item.href)}
-            onClick={() => setMobileOpen(false)}
-          >
-            <span className="admin-nav-icon" aria-hidden>
-              <NavGlyph name={item.icon} />
-            </span>
-            <span className="admin-nav-label">{item.label}</span>
-          </Link>
+          <div key={item.href}>
+            {showGroup && item.group ? <p className="admin-nav-group">{item.group}</p> : null}
+            <Link
+              href={item.href}
+              className="admin-nav-link"
+              aria-current={active ? 'page' : undefined}
+              title={item.label}
+              prefetch
+              onMouseEnter={() => router.prefetch(item.href)}
+              onFocus={() => router.prefetch(item.href)}
+              onClick={() => setMobileOpen(false)}
+            >
+              <span className="admin-nav-icon" aria-hidden>
+                <NavGlyph name={item.icon} />
+              </span>
+              <span className="admin-nav-label">{item.label}</span>
+            </Link>
+          </div>
         );
       })}
     </nav>

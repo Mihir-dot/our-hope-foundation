@@ -10,6 +10,7 @@
     "fast:web": "pnpm --filter @ohf/web build && pnpm --filter @ohf/web start",
     "build": "pnpm --filter @ohf/shared build && pnpm --filter @ohf/api build && pnpm --filter @ohf/web build",
     "seed": "pnpm --filter @ohf/api seed",
+    "align-brief": "pnpm --filter @ohf/api align-brief",
     "lint": "pnpm -r run lint"
   },
   "engines": {
