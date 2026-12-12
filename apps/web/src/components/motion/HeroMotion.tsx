@@ -13,7 +13,7 @@ export function HeroCopy({ children }: { children: React.ReactNode }) {
       animate="show"
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: 0.14, delayChildren: 0.1 } },
+        show: { transition: { staggerChildren: 0.1, delayChildren: 0.04 } },
       }}
     >
       {children}
@@ -28,12 +28,11 @@ export function HeroLine({ children, className }: { children: React.ReactNode; c
     <motion.div
       className={className}
       variants={{
-        hidden: { opacity: 0, y: 26, filter: 'blur(6px)' },
+        hidden: { opacity: 0.96, y: 16 },
         show: {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
-          transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
         },
       }}
     >
@@ -54,17 +53,17 @@ export function HeroPhoto({
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : bleed ? 40 : 28]);
-  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.04, reduce ? 1 : bleed ? 1.1 : 1.03]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : bleed ? 42 : 24]);
+  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.03, reduce ? 1 : bleed ? 1.09 : 1.04]);
 
   return (
     <div className={`hero-photo ${bleed ? 'hero-photo-bleed' : ''}`} ref={ref}>
       <motion.div
         className="hero-photo-motion"
         style={{ y, scale }}
-        initial={reduce ? false : { scale: 1.06, opacity: 0.88 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.45, ease: [0.22, 1, 0.36, 1] }}
+        initial={reduce ? false : { scale: 1.05 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
       >
         <Image
           src={src}
@@ -72,7 +71,7 @@ export function HeroPhoto({
           width={1920}
           height={1080}
           priority
-          quality={78}
+          quality={80}
           unoptimized={src.startsWith('/api/v1/media/')}
           sizes={bleed ? '100vw' : '(max-width: 640px) 100vw, (max-width: 1100px) 90vw, 720px'}
         />

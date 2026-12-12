@@ -16,6 +16,7 @@ export function SiteFooter({ settings = null, footer, legal }: Props) {
   const footerItems = footer?.length ? footer : fallbackFooter;
   const legalItems = legal?.length ? legal : fallbackLegal;
   const name = settings?.legalName || brand.legalName;
+  const tagline = settings?.tagline?.split('·').slice(0, 2).join(' · ').trim() || 'Nurturing abilities · Inspiring futures';
   const email = settings?.email || brand.email;
 
   return (
@@ -29,7 +30,7 @@ export function SiteFooter({ settings = null, footer, legal }: Props) {
             <HopeLogo variant="mark" decorative className="footer-mark" />
             <span>
               <strong>{name}</strong>
-              <small>Nurturing abilities · Inspiring futures</small>
+              <small>{tagline}</small>
             </span>
           </Link>
           <p className="ack">{settings?.acknowledgement || brand.acknowledgement}</p>
@@ -48,15 +49,19 @@ export function SiteFooter({ settings = null, footer, legal }: Props) {
               </Link>
             ))}
           </nav>
+          <div className="footer-contact-block">
+            <h3 className="eyebrow">Direct contact</h3>
+            <p className="footer-contact">
+              <a href={`mailto:${email}`}>{email}</a>
+            </p>
+            {settings?.phone ? <p className="footer-contact">{settings.phone}</p> : null}
+            {settings?.address ? <p className="footer-contact">{settings.address}</p> : null}
+          </div>
         </div>
-        <div className="footer-col">
+        <div className="footer-col footer-newsletter-box">
           <h2 className="eyebrow">Letters for families</h2>
           <p className="footer-blurb">Occasional notes about workshops, resources, and events. No noise.</p>
           <SubscribeForm />
-          <p className="footer-contact">
-            <a href={`mailto:${email}`}>{email}</a>
-            {settings?.phone ? <span> · {settings.phone}</span> : null}
-          </p>
         </div>
       </div>
       <div className="container legal-row">

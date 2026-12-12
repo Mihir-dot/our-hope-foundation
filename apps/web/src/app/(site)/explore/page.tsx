@@ -14,31 +14,41 @@ export const metadata: Metadata = {
 
 const categories = [
   {
+    eyebrow: 'Step by step',
     title: 'Learning pathways',
     text: 'Curated reading paths for the stage your family is in.',
     href: '/learn',
+    tone: 'teal',
   },
   {
+    eyebrow: 'Library',
     title: 'Resources',
     text: 'Tip sheets, articles, PDFs and webinar recordings.',
     href: '/resources',
+    tone: 'sage',
   },
   {
+    eyebrow: 'Community',
     title: 'Stories',
     text: 'Family moments that are honest, useful and hopeful.',
     href: '/stories',
+    tone: 'coral',
   },
   {
+    eyebrow: 'Deep dives',
     title: 'Articles & guides',
     text: 'Longer reads from the resource library.',
     href: '/resources?type=article',
+    tone: 'teal',
   },
   {
+    eyebrow: 'Watch & save',
     title: 'Videos & downloads',
     text: 'Recordings and files you can use at home.',
     href: '/resources?type=webinar-recording',
+    tone: 'sage',
   },
-];
+] as const;
 
 export default async function ExplorePage() {
   const [pathways, featuredResources, stories] = await Promise.all([
@@ -58,32 +68,38 @@ export default async function ExplorePage() {
         lede="Learning pathways, practical resources, stories, articles and downloads in one place."
       />
       <section className="section page-section">
-        <div className="container grid-cards">
-          {categories.map((card) => (
-            <article className="card" key={card.href}>
-              <h2>{card.title}</h2>
-              <p>{card.text}</p>
-              <Link href={card.href} className="view-all">
-                Open →
+        <div className="container">
+          <div className="grid-cards editorial-card-grid">
+            {categories.map((card, index) => (
+              <Link className={`card card-link editorial-card accent-${card.tone}`} key={card.href} href={card.href}>
+                <div className="editorial-card-head">
+                  <span className="eyebrow" style={{ margin: 0 }}>{card.eyebrow}</span>
+                  <span className="editorial-card-num" aria-hidden>0{index + 1}</span>
+                </div>
+                <h2>{card.title}</h2>
+                <p>{card.text}</p>
+                <span className="learn-more">
+                  Open <span className="arrow" aria-hidden>→</span>
+                </span>
               </Link>
-            </article>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {pathways.items.length ? (
-        <section className="section section-soft">
+        <section className="section section-cream">
           <div className="container">
-            <div className="admin-top">
-              <div>
+            <div className="section-head">
+              <div className="section-heading">
                 <p className="eyebrow">Step by step</p>
                 <h2>Learning pathways</h2>
               </div>
-              <Button href="/learn" variant="secondary">All pathways</Button>
+              <Button href="/learn" variant="secondary">All pathways →</Button>
             </div>
             <div className="grid-cards">
-              {pathways.items.map((pathway) => (
-                <PathwayCard key={pathway.slug} pathway={pathway} />
+              {pathways.items.map((pathway, index) => (
+                <PathwayCard key={pathway.slug} pathway={pathway} index={index} />
               ))}
             </div>
           </div>
@@ -93,12 +109,12 @@ export default async function ExplorePage() {
       {resources.length ? (
         <section className="section">
           <div className="container">
-            <div className="admin-top">
-              <div>
+            <div className="section-head">
+              <div className="section-heading">
                 <p className="eyebrow">Library</p>
                 <h2>Featured resources</h2>
               </div>
-              <Button href="/resources" variant="secondary">All resources</Button>
+              <Button href="/resources" variant="secondary">All resources →</Button>
             </div>
             <div className="grid-cards">
               {resources.map((resource, index) => (
@@ -112,12 +128,12 @@ export default async function ExplorePage() {
       {stories.items.length ? (
         <section className="section section-soft">
           <div className="container">
-            <div className="admin-top">
-              <div>
+            <div className="section-head">
+              <div className="section-heading">
                 <p className="eyebrow">Community</p>
                 <h2>Family stories</h2>
               </div>
-              <Button href="/stories" variant="secondary">All stories</Button>
+              <Button href="/stories" variant="secondary">All stories →</Button>
             </div>
             <div className="grid-cards">
               {stories.items.map((story, index) => (

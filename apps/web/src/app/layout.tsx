@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Outfit, Source_Serif_4 } from 'next/font/google';
+import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import { SkipLink } from '@/components/layout/SkipLink';
 import './globals.css';
 
-const outfit = Outfit({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-outfit',
   display: 'swap',
 });
 
-const sourceSerif = Source_Serif_4({
+const fraunces = Fraunces({
   subsets: ['latin'],
   variable: '--font-serif-face',
   display: 'swap',
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-AU" className={`${outfit.variable} ${sourceSerif.variable}`}>
+    <html lang="en-AU" className={`${plusJakarta.variable} ${fraunces.variable}`}>
       <body>
         <SkipLink />
         {children}
